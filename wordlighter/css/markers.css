@@ -1,0 +1,61 @@
+/* Wordlighter: what each marker's ink looks like. --c is the color, --u is the thickness of the line. */
+.mk{background-color:var(--c);background-repeat:repeat}
+.t-glow{background-image:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,0) 45%);box-shadow:0 0 calc(var(--u)*.28) var(--c),inset 0 0 calc(var(--u)*.2) rgba(255,255,255,.8)}
+.t-stripe{background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.72) 0 calc(var(--u)*.2),transparent calc(var(--u)*.2) calc(var(--u)*.46))}
+.t-bubble{background-image:radial-gradient(circle at 50% 50%,rgba(255,255,255,.85) 0 24%,transparent 26%),radial-gradient(circle at 50% 50%,rgba(255,255,255,.6) 0 18%,transparent 20%);background-size:calc(var(--u)*.62) calc(var(--u)*.62),calc(var(--u)*.44) calc(var(--u)*.44);background-position:0 0,calc(var(--u)*.3) calc(var(--u)*.32)}
+.t-slime{background-image:radial-gradient(ellipse at 50% 0,rgba(255,255,255,.55) 0 38%,transparent 40%),linear-gradient(180deg,transparent 62%,rgba(40,110,10,.28) 64%);background-size:calc(var(--u)*.7) calc(var(--u)*.9),100% 100%}
+.t-rainbow{background-image:linear-gradient(90deg,#FF8A8A,#FFC46B,#FFF07A,#9CEB92,#8AD4FF,#C2A6FF,#FF9FD6)}
+.t-bee{background-image:repeating-linear-gradient(90deg,transparent 0 calc(var(--u)*.38),rgba(190,110,0,.42) calc(var(--u)*.38) calc(var(--u)*.6))}
+.t-dots{background-image:radial-gradient(circle,rgba(255,255,255,.85) 0 26%,transparent 28%);background-size:calc(var(--u)*.4) calc(var(--u)*.4)}
+.t-ice{background-image:linear-gradient(115deg,rgba(255,255,255,.85) 0 12%,transparent 13% 22%,rgba(255,255,255,.6) 23% 28%,transparent 29%),linear-gradient(180deg,rgba(255,255,255,.7),transparent 60%);background-size:calc(var(--u)*1.7) 100%,100% 100%}
+.t-lava{background-image:radial-gradient(circle at 30% 70%,#FFE45C 0 16%,transparent 34%),radial-gradient(circle at 75% 30%,#FFD23F 0 12%,transparent 30%),linear-gradient(90deg,#FF9A3D,#FF6B4A,#FFB03A,#FF7A45);background-size:calc(var(--u)*1.1) 100%,calc(var(--u)*.8) 100%,calc(var(--u)*4) 100%;animation:mk-slide 5s linear infinite}
+.t-pixel{background-image:conic-gradient(rgba(255,255,255,.6) 90deg,transparent 0 180deg,rgba(255,255,255,.35) 0 270deg,transparent 0);background-size:calc(var(--u)*.4) calc(var(--u)*.4)}
+.t-melon{--k:rgba(74,42,58,.3);background-color:#FF8DA1;background-image:radial-gradient(ellipse 34% 60% at 50% 50%,var(--k) 0 34%,transparent 38%);background-size:calc(var(--u)*.6) calc(var(--u)*.5);background-position:0 calc(var(--u)*.02);box-shadow:inset 0 0 0 calc(var(--u)*.07) #3FAE5A,inset 0 0 0 calc(var(--u)*.13) #EAFBD8}
+.t-scales{background-image:radial-gradient(circle at 50% 0,transparent 58%,rgba(255,255,255,.75) 60% 70%,transparent 72%),radial-gradient(circle at 50% 0,transparent 58%,rgba(255,255,255,.75) 60% 70%,transparent 72%);background-size:calc(var(--u)*.44) calc(var(--u)*.44);background-position:0 0,calc(var(--u)*.22) calc(var(--u)*.22)}
+.t-zig{background-image:linear-gradient(135deg,rgba(255,255,255,.8) 25%,transparent 25%),linear-gradient(225deg,rgba(255,255,255,.8) 25%,transparent 25%);background-size:calc(var(--u)*.5) calc(var(--u)*.5)}
+.t-choco{--k:rgba(122,69,38,.36);background-color:#F0C48A;background-image:radial-gradient(circle,var(--k) 0 30%,transparent 33%),radial-gradient(circle,var(--k) 0 22%,transparent 25%);background-size:calc(var(--u)*.72) calc(var(--u)*.6),calc(var(--u)*.5) calc(var(--u)*.74);background-position:0 calc(var(--u)*-.12),calc(var(--u)*.36) calc(var(--u)*.3)}
+.t-hearts{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 18C4 12 5 6 8.500 6c2 0 3 1.600 3.500 2.600C12.500 7.600 13.500 6 15.500 6 19 6 20 12 12 18z' fill='%23fff' fill-opacity='.88'/%3E%3C/svg%3E");background-size:calc(var(--u)*.52) calc(var(--u)*.52)}
+.t-camo{background-image:radial-gradient(ellipse 60% 40% at 30% 30%,rgba(70,100,30,.42) 0 60%,transparent 62%),radial-gradient(ellipse 46% 38% at 74% 70%,rgba(130,90,40,.38) 0 60%,transparent 62%);background-size:calc(var(--u)*1.05) calc(var(--u)*.8),calc(var(--u)*.86) calc(var(--u)*.94)}
+.t-paws{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23fff' fill-opacity='.85'%3E%3Cellipse cx='12' cy='15.500' rx='4.600' ry='3.800'/%3E%3Ccircle cx='6.500' cy='11' r='1.900'/%3E%3Ccircle cx='10' cy='7.800' r='2'/%3E%3Ccircle cx='14.200' cy='7.800' r='2'/%3E%3Ccircle cx='17.500' cy='11' r='1.900'/%3E%3C/g%3E%3C/svg%3E");background-size:calc(var(--u)*.6) calc(var(--u)*.6)}
+.t-galaxy{background-image:radial-gradient(circle,#fff 0 9%,transparent 11%),radial-gradient(circle,#FFE98A 0 6%,transparent 8%),linear-gradient(90deg,#4A2F9E,#7A3FC0,#2F4DB8,#5A2FA8);background-size:calc(var(--u)*.7) calc(var(--u)*.6),calc(var(--u)*.46) calc(var(--u)*.78),calc(var(--u)*5) 100%}
+.t-sock{background-color:#F4F4F6;background-image:linear-gradient(90deg,transparent 0 calc(var(--u)*.3),#F07A7A calc(var(--u)*.3) calc(var(--u)*.44),transparent calc(var(--u)*.44) calc(var(--u)*.54),#7AA7F0 calc(var(--u)*.54) calc(var(--u)*.68),transparent calc(var(--u)*.68)),radial-gradient(ellipse at 50% 120%,rgba(150,190,60,.65),transparent 62%);background-size:calc(var(--u)*2.100) 100%,calc(var(--u)*1.300) 100%}
+.t-pizza{background-color:#FFD76A;background-image:radial-gradient(circle,#F0785F 0 32%,#D9573F 33% 38%,transparent 40%),radial-gradient(circle,rgba(90,160,60,.8) 0 9%,transparent 11%);background-size:calc(var(--u)*1.050) calc(var(--u)*.9),calc(var(--u)*.55) calc(var(--u)*.62);background-position:calc(var(--u)*.05) calc(var(--u)*.05),0 0;box-shadow:inset 0 0 0 calc(var(--u)*.09) #D08A3E}
+.t-aurora{background-image:linear-gradient(90deg,#8FF0C0,#9BD8FF,#C9A8FF,#8FF0C0,#B8F59A,#9BD8FF,#8FF0C0);background-size:calc(var(--u)*7) 100%;animation:mk-slide 7s linear infinite}
+.t-dragon{background-image:radial-gradient(circle at 50% 0,transparent 56%,rgba(255,235,150,.95) 58% 68%,transparent 70%),radial-gradient(circle at 50% 0,transparent 56%,rgba(255,235,150,.95) 58% 68%,transparent 70%),linear-gradient(90deg,#FF8A5C,#FF6F6F,#FFA24D,#FF8A5C);background-size:calc(var(--u)*.44) calc(var(--u)*.44),calc(var(--u)*.44) calc(var(--u)*.44),calc(var(--u)*4) 100%;background-position:0 0,calc(var(--u)*.22) calc(var(--u)*.22),0 0}
+.t-sprinkle{background-image:linear-gradient(65deg,transparent 44%,#FF7DB8 44% 56%,transparent 56%),linear-gradient(-55deg,transparent 45%,#6FC7FF 45% 57%,transparent 57%),linear-gradient(90deg,#FFE3F3,#FFF6CF,#DDF7E3,#DDEBFF,#F1E2FF,#FFE3F3);background-size:calc(var(--u)*.5) calc(var(--u)*.3),calc(var(--u)*.38) calc(var(--u)*.34),calc(var(--u)*5) 100%}
+.t-robot{background-image:linear-gradient(90deg,rgba(255,255,255,.9) 0 6%,transparent 6%),linear-gradient(0deg,rgba(255,255,255,.9) 0 8%,transparent 8%),radial-gradient(circle,rgba(20,120,130,.55) 0 18%,transparent 20%);background-size:calc(var(--u)*.5) calc(var(--u)*.5)}
+.t-disco{background-image:conic-gradient(rgba(255,255,255,.65) 90deg,transparent 0 180deg,rgba(255,255,255,.65) 0 270deg,transparent 0),linear-gradient(90deg,#FF9FD6,#FFE27A,#9BE7FF,#C9A8FF,#FF9FD6);background-size:calc(var(--u)*.34) calc(var(--u)*.34),calc(var(--u)*5) 100%;animation:mk-disco 4s linear infinite}
+.t-gold{background-image:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%),linear-gradient(180deg,#FFE98A,#FFC93A 55%,#F2A91E);background-size:calc(var(--u)*5) 100%,100% 100%;animation:mk-slide 2.800s linear infinite}
+.t-comet{background-image:radial-gradient(circle,#fff 0 10%,transparent 12%),linear-gradient(90deg,#FF8A8A,#FFC46B,#FFF07A,#9CEB92,#8AD4FF,#C2A6FF,#FF9FD6,#FF8A8A);background-size:calc(var(--u)*.6) calc(var(--u)*.5),calc(var(--u)*6) 100%;animation:mk-comet 4s linear infinite}
+@keyframes mk-slide{to{background-position-x:calc(var(--u)*-20),calc(var(--u)*-16),calc(var(--u)*-20)}}
+@keyframes mk-disco{to{background-position:0 0,calc(var(--u)*-5) 0}}
+@keyframes mk-comet{to{background-position:0 0,calc(var(--u)*-6) 0}}
+.t-lava{animation-name:mk-lava}@keyframes mk-lava{to{background-position:calc(var(--u)*-2.200) 0,calc(var(--u)*1.600) 0,calc(var(--u)*-4) 0}}
+.t-aurora{animation-name:mk-aur}@keyframes mk-aur{to{background-position:calc(var(--u)*-7) 0}}
+.t-gold{animation-name:mk-gold}@keyframes mk-gold{to{background-position:calc(var(--u)*-5) 0,0 0}}
+@media (prefers-reduced-motion:reduce){.mk{animation:none!important}}
+
+/* on a marker's own barrel the dark spots can be bolder, because no letters sit on them */
+.pen .t-melon,.pal .t-melon{--k:#4A2A3A}.pen .t-choco,.pal .t-choco{--k:#7A4526}
+
+/* ---------- the marker pals: a marker with a face, sized with font-size ---------- */
+.pal{position:relative;display:block;width:1em;height:1.24em;flex:none;line-height:0}
+.pal svg{position:absolute;left:0;top:0;width:1em;height:1.24em;overflow:visible}
+.pal .bod{position:absolute;left:.2em;top:.36em;width:.6em;height:.8em;border-radius:.17em .17em .2em .2em;border:.045em solid var(--ink);overflow:hidden;--u:.6em}
+.pal .bod:after{content:"";position:absolute;left:.055em;top:.07em;width:.055em;height:.5em;border-radius:1em;background:rgba(255,255,255,.65)}
+.pal .bod.mk{box-shadow:none}
+.pal.yay{animation:pal-hop .5s ease-in-out 3}
+.pal.oops{animation:pal-no .35s ease-in-out}
+@keyframes pal-hop{50%{transform:translateY(-.16em) rotate(4deg)}}
+@keyframes pal-no{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.pal .lid{animation:blink 4.600s infinite;transform-origin:50% 62px;transform-box:view-box}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97.500%{transform:scaleY(.1)}}
+
+/* a marker lying in the case or on the prize road */
+.pen{position:relative;display:block;width:1em;height:2.700em;flex:none}
+.pen .nib{position:absolute;left:0;top:0;width:1em;height:.95em}
+.pen .nib svg{width:1em;height:.95em;display:block;overflow:visible}
+.pen .bar{position:absolute;left:.06em;top:.86em;width:.88em;height:1.800em;border:.07em solid var(--ink);border-radius:.16em .16em .24em .24em;--u:.88em;box-shadow:none}
+.pen .bar.mk{box-shadow:none}
+.pen .bar:before{content:"";position:absolute;left:0;right:0;bottom:0;height:.34em;background:var(--ink);opacity:.14}
+.pen .bar:after{content:"";position:absolute;left:.12em;top:.12em;width:.09em;height:1.100em;border-radius:1em;background:rgba(255,255,255,.65)}
