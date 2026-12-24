@@ -1,12 +1,12 @@
 {
  "name": "Tidepool Math",
  "short_name": "Tidepool",
- "description": "Math practice for grades 1 to 5. Works offline.",
+ "description": "Math practice for kindergarten to grade 6. Works offline.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "background_color": "#1BA3B8",
- "theme_color": "#1489A8",
+ "theme_color": "#0F7690",
  "icons": [
   {
    "src": "icon-192.png",
