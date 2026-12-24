@@ -288,3 +288,4 @@ svg{display:block}
 #over .stat small{white-space:nowrap}
 .gdone .card small{line-height:1.15;display:block}
 @media (orientation:landscape){#over .panel{gap:calc(var(--u)*.95)}#over h2{font-size:calc(var(--u)*4.6)}#over .bigscore{font-size:calc(var(--u)*7)}#over .ribbon{font-size:calc(var(--u)*2.5)}#over .btns{padding-bottom:calc(var(--u)*.5)}}
+.tr2{margin-left:auto}
