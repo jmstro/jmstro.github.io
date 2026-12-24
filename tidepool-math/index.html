@@ -1877,7 +1877,7 @@ const valOf = s => { const x = parseFloat(s); return Number.isFinite(x) ? x : Na
 function keypad(host, dot, press) { const k = el(`<div class="keys" role="group" aria-label="Number keys">${[1, 2, 3, 4, 5].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button data-k="del" class="kd" aria-label="Delete">${IC.del}</button>${[6, 7, 8, 9, 0].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button data-k="." ${dot ? '' : 'disabled'} aria-label="decimal point" class="kd">.</button></div>`); k.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b && !b.disabled) { e.preventDefault(); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 120); press(b.dataset.k); } }); host.append(k); return k; }
 
 function makeInput(a, host, foot, qEl, changed) {
-  if (makeInput.ab) makeInput.ab.abort(); makeInput.ab = new AbortController(); host.innerHTML = ''; foot.innerHTML = ''; let locked = false; const ch = () => changed && changed(); const T = {};
+  if (makeInput.ab) makeInput.ab.abort(); makeInput.ab = new AbortController(); host.innerHTML = ''; foot.innerHTML = ''; foot.classList.remove('off'); let locked = false; const ch = () => changed && changed(); const T = {};
   /* ---- typed answers ---- */
   if (a.t === 'num' || a.t === 'blanks' || a.t === 'frac') {
     let F; const bx = a.t === 'num' ? $$('.bx', qEl) : [];
