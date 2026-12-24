@@ -108,7 +108,7 @@ h1,h2,.btn,.num,.peb b,.pcard b,.tile b,.dgame b,.starbtn b,.mebtn b,.sticker b{
 .picks{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*2)}.pick{min-width:calc(var(--u)*15);min-height:calc(var(--u)*15);padding:calc(var(--u)*1.2);border-radius:calc(var(--u)*2.6);background:#fff;box-shadow:0 6px 0 var(--f);display:grid;place-items:center;font-size:calc(var(--u)*9);line-height:1.05;transition:transform .07s}.pick:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 var(--f)}.pick.yes{background:#D3F5DD;box-shadow:0 6px 0 #2C9C58}.pick.nope{opacity:.4}.pick svg{width:calc(var(--u)*12);height:calc(var(--u)*12)}
 .em{line-height:1;font-family:'Apple Color Emoji','Noto Color Emoji','Segoe UI Emoji',sans-serif}
 .lil{font-family:Lilita,Andika}
-.shake{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.shake{animation:shake .4s}@keyframes shake{20%,60%{translate:-8px 0}40%,80%{translate:8px 0}}
 .glow{animation:glow .65s 4;position:relative;z-index:2}@keyframes glow{50%{filter:drop-shadow(0 0 5px #FF9F0A) drop-shadow(0 0 14px #FFC21F) brightness(1.08)}}
 .pad{width:64px;min-height:56px;padding:0;font-size:24px}.dpad{display:flex;gap:8px;align-items:center}.dpad>div{display:flex;flex-direction:row;gap:8px}
 .numpad{display:grid;grid-template-columns:repeat(3,minmax(58px,84px));gap:9px}.key{min-height:58px;font-size:27px}.key.ok{background:#2C9C58;color:#fff;box-shadow:0 4px 0 #1C703D}.key.alt{background:#EAE7F4}

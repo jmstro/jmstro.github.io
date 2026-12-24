@@ -24,6 +24,10 @@ T.gh = html => { const g = s('g'); g.innerHTML = html; return g; };
 T.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 T.range = (n, f = i => i) => Array.from({ length: n }, (_, i) => f(i));
 T.at = (list, lv) => list[Math.min(lv, list.length) - 1];   /* value for this level, last one repeats */
+/* value for a level from steps like [1, 3], [5, 4]: from level 1 it is 3, from level 5 it is 4 */
+T.step = (lv, ...st) => { let v = st[0][1]; for (const [n, x] of st) if (lv >= n) v = x; return v; };
+T.list2 = (l, w = 'and') => l.length < 2 ? String(l[0] || '') : l.slice(0, -1).join(', ') + ` ${w} ` + l[l.length - 1];
+T.an = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
 
 /* ---------- random numbers that can be repeated from a seed ---------- */
 T.rng = seed => { let a = seed >>> 0;
@@ -33,25 +37,42 @@ T.rng = seed => { let a = seed >>> 0;
   r.shuf = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
   r.some = (l, n) => r.shuf(l).slice(0, n);
   r.yes = p => r() < p;
+  r.get = () => a >>> 0; r.set = v => { a = v >>> 0; };
   return r; };
 T.hash = str => { let x = 2166136261; for (const ch of str) x = Math.imul(x ^ ch.charCodeAt(0), 16777619); return x >>> 0; };
 
 /* ---------- saving on this device ---------- */
 const KEY = 'puzzle-treehouse-v1';
-let DB = { players: [], cur: null, sound: true, voice: true };
+let DB = { players: [], cur: null };
 try { DB = Object.assign(DB, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 T.db = DB;
-T.save = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} };
+/* every player carries their own settings, unfinished games, favorites and treehouse room */
+T.fixPlayer = p => { p.games = p.games || {}; p.open = p.open || {}; p.fav = p.fav || []; p.seen = p.seen || {}; p.days = p.days || {}; p.spent = p.spent || 0;
+  p.set = Object.assign({ sound: DB.sound !== false, music: DB.sound !== false, voice: DB.voice !== false && p.g < 2, adapt: true, limit: 0, skip: true }, p.set); return p; };
+DB.players.forEach(T.fixPlayer);
+const put = () => { localStorage.setItem(KEY, JSON.stringify(DB)); T.noSave = false; return true; };
+/* if the device is full, let go of the other players' half-finished puzzles so everyone's stars still fit */
+T.save = () => { if (T.stale) return true; try { return put(); } catch (e) {} try { DB.players.forEach(p => { if (p.id !== DB.cur) p.open = {}; }); return put(); } catch (e) { T.noSave = true; return false; } };
+/* the same app open in a second tab: take the newer save instead of writing over it */
+addEventListener('storage', e => { if (e.key !== KEY || !e.newValue) return; T.stale = true; if (!T.cur) location.reload(); });
 T.me = () => DB.players.find(p => p.id === DB.cur) || null;
 T.rec = (id, p = T.me()) => { if (!p) return { lv: 1, s: [] }; p.games = p.games || {}; return p.games[id] || (p.games[id] = { lv: 1, s: [], n: 0 }); };
+T.opt = k => { const p = T.me(); return p && p.set ? p.set[k] : k !== 'music' && DB[k] !== false; };
 T.starsOf = (p = T.me()) => p ? Object.values(p.games || {}).reduce((a, g) => a + g.s.reduce((x, y) => x + (y || 0), 0), 0) + (p.bonus || 0) : 0;
-T.today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+T.bank = (p = T.me()) => p ? Math.max(0, T.starsOf(p) - (p.spent || 0)) : 0;   /* stars left to spend in the shop */
+T.today = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+/* puzzles this player has not met yet. When every one is used up, they come back oldest first. */
+T.unseen = (p, key, ids) => { const all = p.seen || (p.seen = {}), used = all[key] || (all[key] = []); let left = ids.filter(x => !used.includes(x));
+  if (!left.length) { const mine = used.filter(x => ids.includes(x)), late = new Set(mine.slice(Math.ceil(mine.length / 2))); all[key] = used.filter(x => !ids.includes(x) || late.has(x)); left = ids.filter(x => !late.has(x)); if (!left.length) left = ids; }
+  return left; };
+T.markSeen = (p, key, id) => { const all = p.seen || (p.seen = {}), used = all[key] || (all[key] = []); if (!used.includes(id)) used.push(id); };
 
 /* ---------- sound ---------- */
 let AC = null;
+T.audio = () => AC;
 T.wake = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); } catch (e) {} };
 T.note = (f, dur = .15, type = 'triangle', vol = .16, when = 0, slide) => {
-  if (!DB.sound || !AC) return;
+  if (T.mute || !AC || !T.opt('sound')) return;
   try { const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -69,23 +90,34 @@ T.sfx = {
 };
 
 /* ---------- reading aloud (uses the iPad's own voice, works offline) ---------- */
-let VO = null;
+let VO = null, talk = null, busy = false, line = null, wait = 0, guard = 0;
 const pickVoice = () => { const v = speechSynthesis.getVoices().filter(x => /^en[-_]US/i.test(x.lang)); VO = v.find(x => /samantha|ava|allison|joelle/i.test(x.name)) || v.find(x => x.default) || v[0] || null; };
-if ('speechSynthesis' in window) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {} }
-T.speak = (text, force) => { if (!('speechSynthesis' in window) || (!DB.voice && !force)) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/×/g, ' times ').replace(/−/g, ' minus ').replace(/¢/g, ' cents')); u.lang = 'en-US'; u.rate = .95; if (VO) u.voice = VO; speechSynthesis.speak(u); } catch (e) {} };
-T.hush = () => { try { speechSynthesis.cancel(); } catch (e) {} };
+const canTalk = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+if (canTalk) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {} }
+const plain = t => String(t).replace(/×/g, ' times ').replace(/−/g, ' minus ').replace(/÷/g, ' divided by ').replace(/¢/g, ' cents').replace(/★/g, ' star ').replace(/[♥✓✗]/g, ' ');
+T.talkTime = t => 500 + String(t).length * 68;   /* about how long a line takes to read out loud */
+const over = () => { clearTimeout(guard); busy = false; const n = line; line = null; n && n(); };
+/* o.force: speak even when reading is off. o.after: wait for the line being read now to finish. */
+T.speak = (text, o) => { o = o === true ? { force: true } : o || {}; if (!text || T.mute || !canTalk || (!o.force && !T.opt('voice'))) return 0;
+  const go = () => { try { const u = talk = new SpeechSynthesisUtterance(plain(text)); u.lang = 'en-US'; u.rate = .95; if (VO) u.voice = VO; busy = true; u.onend = u.onerror = () => { if (talk === u) over(); }; clearTimeout(guard); guard = setTimeout(() => { if (talk === u) over(); }, T.talkTime(text) * 1.6 + 1500); speechSynthesis.speak(u); T.onTalk && T.onTalk(T.talkTime(text)); } catch (e) { busy = false; } };
+  if (o.after && (busy || wait)) { line = go; return T.talkTime(text); } line = null; clearTimeout(wait); wait = 0;
+  /* Safari can drop a line that starts the moment another is cut off, so leave a small gap */
+  try { if (busy || speechSynthesis.speaking || speechSynthesis.pending) { talk = null; busy = false; speechSynthesis.cancel(); wait = setTimeout(() => { wait = 0; go(); }, 90); } else go(); } catch (e) {} return T.talkTime(text); };
+T.hush = () => { line = null; clearTimeout(wait); wait = 0; clearTimeout(guard); talk = null; busy = false; if (canTalk) try { speechSynthesis.cancel(); } catch (e) {} };
+/* the first touch lets the iPad voice talk later on its own */
+T.unlockTalk = () => { if (!canTalk || T.unlocked) return; T.unlocked = true; try { if (!speechSynthesis.speaking) { const u = new SpeechSynthesisUtterance('.'); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {} };
 
 /* ---------- line icons ---------- */
 const I = {
   back: '<path d="M15 5l-7 7 7 7"/>', home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', check: '<path d="M5 13l4.5 4.5L19 7"/>',
-  bulb: '<path d="M9 18h6M10 21h4M8.5 15c-1.6-1.2-2.5-3-2.5-5a6 6 0 0112 0c0 2-.9 3.8-2.5 5z"/>', redo: '<path d="M19 12a7 7 0 11-2.2-5.1M19 4v4h-4"/>', undo: '<path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-3"/>',
+  bulb: '<path d="M9 18h6M10 21h4M8.5 15c-1.6-1.2-2.5-3-2.5-5a6 6 0 0112 0c0 2-.9 3.8-2.5 5z"/>', redo: '<path d="M19 12a7 7 0 11-2.2-5.1M19 4v4h-4"/>', box: '<path d="M4 8h16v11a1 1 0 01-1 1H5a1 1 0 01-1-1zM3 4h18v4H3zM10 12h4"/>', pic: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 17l5-5 4 4 3-3 4 4"/><circle cx="15.500" cy="9.500" r="1.200"/>', rug: '<ellipse cx="12" cy="13" rx="9" ry="5"/><ellipse cx="12" cy="13" rx="4.500" ry="2"/>', brush: '<path d="M14 4l6 6-7 6-5-5zM8 11c-3 0-4 2-4 5 0 2-1 3-1 3 5 1 9 0 9-4"/>', chart: '<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.200 2.200M16.200 16.200l2.200 2.200M5.600 18.400l2.200-2.200M16.200 7.800l2.200-2.200"/>', pencil: '<path d="M4 20l1-5L16 4l4 4L9 19z"/>', diamond: '<path d="M12 3l8 9-8 9-8-9z" fill="currentColor"/>', undo: '<path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-3"/>',
   help: '<path d="M9 9a3 3 0 116 0c0 2-3 2.4-3 4.6M12 18v.2"/>', sound: '<path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/>', mute: '<path d="M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4"/>',
   play: '<path d="M8 5l11 7-11 7z" fill="currentColor"/>', pause: '<path d="M8 5v14M16 5v14"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>', left: '<path d="M19 12H5M11 6l-6 6 6 6"/>', right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   dice: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9v.01M15 15v.01M15 9v.01M9 15v.01"/>', eye: '<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/>', trash: '<path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/>',
   turnl: '<path d="M7 20v-8a5 5 0 015-5h6M7 7"/><path d="M18 20V12a5 5 0 00-5-5H6M10 3L6 7l4 4"/>', turnr: '<path d="M6 20V12a5 5 0 015-5h7M14 3l4 4-4 4"/>', flag: '<path d="M6 21V4M6 5h11l-3 4 3 4H6"/>', edit: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', fast: '<path d="M4 6l7 6-7 6zM13 6l7 6-7 6z" fill="currentColor"/>', two: '<circle cx="8" cy="9" r="3"/><circle cx="17" cy="9" r="3"/><path d="M2.5 19c.5-3 2.7-5 5.5-5s5 2 5.5 5M14 14.6c.9-.4 1.9-.6 3-.6 2.500 0 4.200 2 4.500 5"/>', chip: '<rect x="6" y="7" width="12" height="11" rx="3"/><path d="M10 12v.01M14 12v.01M12 7V4"/>',
 };
+Object.assign(I, { more: '<path d="M6 9.500l6 6 6-6"/>', heart: '<path d="M12 20C3 14 3 6 8 5c2.500-.4 4 2 4 2s1.500-2.400 4-2c5 1 5 9-4 15z"/>', loved: '<path d="M12 20C3 14 3 6 8 5c2.500-.4 4 2 4 2s1.500-2.400 4-2c5 1 5 9-4 15z" fill="currentColor"/>', list: '<path d="M5 7h14M5 12h14M5 17h14"/>', race: '<path d="M6 21V4M6 5h12v9H6M6 9.500h12M12 5v9"/>', music: '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>', clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', shop: '<path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 016 0v2"/>', swap: '<path d="M4 9h14l-4-4M20 15H6l4 4"/>', zoom: '<circle cx="11" cy="11" r="6"/><path d="M15.500 15.500L20 20M11 8.500v5M8.500 11h5"/>', copy: '<rect x="8" y="8" width="11" height="12" rx="2"/><path d="M15 8V5a1 1 0 00-1-1H6a1 1 0 00-1 1v10a1 1 0 001 1h2"/>', share: '<path d="M12 15V4M8 7.500L12 4l4 3.500M6 12v8h12v-8"/>', chart: '<path d="M5 20V10M12 20V4M19 20v-7"/>', skip: '<path d="M5 5l9 7-9 7zM18 5v14"/>', bag: '<path d="M4 8h16v11H4zM4 8l3-4h10l3 4M9 12h6"/>', loop: '<path d="M7 7h9a4 4 0 010 10H7M10 4L7 7l3 3"/>', ask: '<path d="M12 3l9 9-9 9-9-9zM10 10.500a2 2 0 114 0c0 1.500-2 1.500-2 3M12 16v.1"/>', wait: '<path d="M7 4h10M7 20h10M8 4c0 5 8 5 8 16M16 4c0 5-8 5-8 16"/>' });
 I.turnl = '<path d="M18 20v-8a5 5 0 00-5-5H6M10 3L6 7l4 4"/>';
 T.ico = n => T.svg(24, 24, `<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${I[n] || ''}</g>`, 'ico');
 T.star = (on = true) => T.svg(24, 24, `<path d="M12 2.2l2.9 6.100 6.700.9-4.900 4.600 1.200 6.600L12 17.200l-5.900 3.200 1.200-6.600L2.400 9.200l6.700-.9z" fill="${on ? '#FFC21F' : '#D5D3E3'}" stroke="${on ? '#C98500' : '#B7B4CC'}" stroke-width="1.500" stroke-linejoin="round"/>`, 'star');
@@ -201,12 +233,16 @@ T.shape = (k, x, y, r, fill, extra = '') => { const p = (n, rot = -Math.PI / 2, 
     case 'pentagon': return `<polygon points="${p(5)}" ${a} stroke-linejoin="round"/>`;
     case 'cross': return `<path transform="translate(${x} ${y}) scale(${r / 50})" d="M-16-46h32v30h30v32H16v30h-32V16h-30v-32h30z" ${a}/>`; }
   return ''; };
-T.pal = [['red', '#E8505B'], ['orange', '#F2842B'], ['yellow', '#F5C518'], ['green', '#35A862'], ['blue', '#2B8BD6'], ['purple', '#8557D6'], ['pink', '#EC6FA6'], ['brown', '#9A6240']];
+/* these reds and greens stay easy to tell apart with red-green color blindness */
+T.pal = [['red', '#E5334B'], ['orange', '#F5822A'], ['yellow', '#FAD52A'], ['green', '#5CCB8A'], ['blue', '#2496EC'], ['purple', '#6A40C4'], ['pink', '#EC83BC'], ['brown', '#74501F']];
+/* each color also has its own little shape, for games where color is the only clue */
+T.mark = { red: 'heart', orange: 'square', yellow: 'star', green: 'triangle', blue: 'circle', purple: 'moon', pink: 'diamond', brown: 'cross' };
+T.markOf = (n, x, y, r, f = '#fff', o = .85) => T.shape(T.mark[n], x, y, r, f, `opacity="${o}"`);
 T.col = n => (T.pal.find(p => p[0] === n) || T.pal[0])[1];
 T.mix = (a, b, t) => { const v = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), p = v(a), q = v(b); return '#' + p.map((c, i) => Math.round(c + (q[i] - c) * t).toString(16).padStart(2, '0')).join(''); };
 
 /* ---------- dragging that works with fingers and a mouse ---------- */
-T.drag = (el, { start, move, end }) => { el.style.touchAction = 'none';
+T.drag = (el, { start, move, end }) => { el.style.touchAction = 'none'; const own = el.ownerSVGElement; if (own) { own.style.touchAction = 'none'; if (own.parentNode && own.parentNode.style) own.parentNode.style.touchAction = 'none'; }
   el.addEventListener('pointerdown', ev => { if (ev.button) return; const st = start(ev); if (st === false) return; ev.preventDefault(); try { el.setPointerCapture(ev.pointerId); } catch (e) {}
     const x0 = ev.clientX, y0 = ev.clientY, id = ev.pointerId;
     const mv = e => { if (e.pointerId === id) move && move(e, e.clientX - x0, e.clientY - y0, st); };
