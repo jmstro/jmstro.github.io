@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Planet Skipper</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1332">
+<style>html,body{height:100%;margin:0}body{display:grid;place-content:center;justify-items:center;gap:1.1rem;background:radial-gradient(ellipse at 50% 38%,#1d3a7a,#0b1636 58%,#070d24);color:#fff4dc;font:600 1.2rem/1.4 system-ui,sans-serif;text-align:center;padding:2rem;box-sizing:border-box}a{display:none;background:#ff8a3a;color:#2a0f04;text-decoration:none;padding:.9rem 1.8rem;border-radius:1rem}</style>
+</head>
+<body>
+<div>Getting the newest Planet Skipper</div><a id="go" href="planet-skipper/">Open the game</a>
+<script>
+/* Swaps an old saved copy of the game for the newest one. Pilots, ships and gems are kept. */
+(async () => {
+  const to = 'planet-skipper/', open = () => location.replace(to), slow = setTimeout(() => document.getElementById('go').style.display = 'block', 6000);
+  try { if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) if (new URL(r.scope).pathname.endsWith('/planet-skipper/')) await r.unregister(); } catch (e) { }
+  try { for (const k of await caches.keys()) if (k.startsWith('planet-skipper-app-')) await caches.delete(k); } catch (e) { }
+  try { await Promise.race([fetch(to, { cache: 'reload' }), new Promise(r => setTimeout(r, 4000))]); } catch (e) { }
+  clearTimeout(slow); open();
+})();
+</script>
+</body>
+</html>

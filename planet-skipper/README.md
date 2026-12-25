@@ -32,11 +32,18 @@ A one-finger space adventure made for iPad. Hold the screen to fly up, let go to
 
 The game measures the iPad and picks a picture quality by itself. To choose one yourself, open Settings (the gear) and look for Picture. Smooth is the lightest. Calm camera turns off shaking, flashing and tilting.
 
+## If the picture will not start
+
+Open https://jmstro.github.io/planet-skipper.html once. It swaps an old saved copy of the game for the newest one and keeps every pilot. If the game says the 3D picture is stuck, close Safari all the way and open it again.
+
+The first time it runs on a device, the game quietly tries each kind of drawing in a tiny hidden picture. If a device cannot manage one of them, the game leaves that one out and uses a simpler version. Settings then shows a line called Simple picture that says which, with a button to try the full picture again.
+
 ## The files
 
 - `index.html` starts the game. All of the code is in `app.js`, and the look of the menus is in `style.css`.
 - `assets/` holds the 3D models (`m`), planets, skies and rock (`t`), music (`a`), menu pictures (`ui`) and lettering (`f`). Sound effects are made by the code while the game runs.
 - `sw.js` saves everything on the device (about 17 MB). It carries a version name that changes with every build, so iPads pick up new versions by themselves.
+- `../planet-skipper.html` is the small swap page described above.
 
 ## Credits
 
