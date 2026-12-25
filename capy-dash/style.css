@@ -82,6 +82,11 @@ svg{display:block}
   #home .logoP .logo{width:min(78vw,calc(var(--u)*46))}
   #home .col .logo{display:none}
 }
+/* iPads held upright: the logo sits between the two chips, so nothing covers him */
+@media (orientation:portrait) and (min-width:600px){
+  #home .logoP{top:calc(var(--st) + var(--u)*1.7);pointer-events:none}
+  #home .logoP .logo{width:min(47vw,calc(var(--u)*37));margin-bottom:0}
+}
 @media (orientation:landscape){#home .logoP{display:none}}
 
 /* ---------- HUD ---------- */
@@ -235,6 +240,8 @@ svg{display:block}
 .left{position:absolute;left:calc(var(--sl) + var(--u)*2);bottom:calc(var(--sb) + var(--u)*2.4);display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u)*1.5)}
 .inl{display:none;flex-direction:column;align-items:center;gap:calc(var(--u)*1.2)}
 @media (orientation:portrait){.left{display:none}.inl{display:flex}}
+@media (orientation:portrait) and (min-width:600px){.inl{flex-direction:row;gap:calc(var(--u)*1.6)}}
+@media (orientation:portrait){.dim#offer{align-items:end;padding-bottom:calc(var(--sb) + 14vh)}}
 .daily{display:flex;align-items:center;gap:calc(var(--u)*1.1);text-align:left;background:rgba(255,248,232,.96);border:calc(var(--u)*.4) solid var(--ink);border-radius:calc(var(--u)*2.2);box-shadow:0 calc(var(--u)*.6) 0 var(--ink);padding:calc(var(--u)*.8) calc(var(--u)*1.5) calc(var(--u)*.8) calc(var(--u)*1);min-width:calc(var(--u)*34)}
 .daily>span:nth-of-type(1){flex:1}
 .daily:active,.wpill:active{transform:translateY(calc(var(--u)*.4));box-shadow:0 calc(var(--u)*.2) 0 var(--ink)}
