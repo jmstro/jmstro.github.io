@@ -52,7 +52,6 @@ svg{display:block}
 #splash .bar i{display:block;height:100%;width:4%;background:linear-gradient(#ffc04a,#ff8a1f);border-radius:99px;transition:width .2s}
 #splash p{margin:0;font-family:Lilita,sans-serif;font-size:calc(var(--u)*2.2);color:#fff;-webkit-text-stroke:calc(var(--u)*.5) var(--ink);paint-order:stroke fill}
 .logo{overflow:visible;filter:drop-shadow(0 calc(var(--u)*1) calc(var(--u)*.2) rgba(40,20,5,.35))}
-.logo text{font-family:Lilita,sans-serif;text-anchor:middle;paint-order:stroke fill;stroke-linejoin:round;stroke:var(--ink)}
 
 /* ---------- home ---------- */
 .screen{position:absolute;inset:0;padding:calc(var(--st) + var(--u)*1.6) calc(var(--sr) + var(--u)*1.8) calc(var(--sb) + var(--u)*1.8) calc(var(--sl) + var(--u)*1.8);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
