@@ -17,6 +17,6 @@ const start = () => {
       sw.addEventListener('controllerchange', () => { if (had) { newer = true; newBar(); } });
       sw.register('sw.js', { updateViaCache: 'none' }).then(reg => { let t = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - t > 600000) { t = Date.now(); reg.update().catch(() => {}); } }); }).catch(() => {}); } catch (e) {} }
   new MutationObserver(newBar).observe(document.body, { attributes: true, attributeFilter: ['data-at'] });
-  G.home(); };
+  G.home(); G.welcome(); };
 start();
 })();

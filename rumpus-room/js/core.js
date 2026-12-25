@@ -1,7 +1,7 @@
 /* Rumpus Room: shared tools every game uses (building the screen, sound, saving, players). */
 (() => {
 'use strict';
-const G = window.G = { games: {}, list: [] };
+const G = window.G = { games: {}, list: [], version: '2.0' };
 
 /* ---------- building elements ---------- */
 const NS = 'http://www.w3.org/2000/svg';
@@ -31,6 +31,8 @@ G.rand = n => Math.floor(Math.random() * n);
 G.pick = list => list[G.rand(list.length)];
 G.shuffle = list => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = G.rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 G.chance = p => Math.random() < p;
+G.today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+G.dayNumber = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
 
 /* ---------- colours and faces a player can pick ---------- */
 G.colors = [
@@ -39,25 +41,42 @@ G.colors = [
   { name: 'Blue', hex: '#3aa7ff', deep: '#1773c4' }, { name: 'Purple', hex: '#9b6bff', deep: '#6a3fd0' },
   { name: 'Pink', hex: '#ff72b6', deep: '#cf3f86' }, { name: 'Teal', hex: '#19c2c2', deep: '#0d8a8a' }];
 G.faces = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐶', '🐱', '🐵', '🐯', '🐰', '🐢', '🦖', '🐧', '🦉', '🐝'];
+/* extra animals a player unlocks by earning stickers: one more for every 3 stickers */
+G.bonusFaces = ['🐲', '🦈', '🦩', '🦥', '🦔', '🐺', '🦝', '🐨'];
 G.bot = { id: 'bot', name: 'Computer', face: '🤖', color: 7, bot: true };
 
 /* ---------- saving on this device ---------- */
 const KEY = 'rumpus-room-v1';
-const fresh = () => ({ players: [{ id: 'p1', name: 'Player 1', face: '🦊', color: 0 }, { id: 'p2', name: 'Player 2', face: '🐼', color: 4 }], mute: false, last: {}, best: {}, wins: {}, n: 2 });
+const fresh = () => ({ players: [{ id: 'p1', name: 'Player 1', face: '🦊', color: 0 }, { id: 'p2', name: 'Player 2', face: '🐼', color: 4 }],
+  mute: false, music: false, last: {}, best: {}, wins: {}, pb: {}, h2h: {}, plays: {}, social: {}, stick: {}, stars: {}, daily: { date: '', done: [] }, levels: {},
+  fav: [], hidden: [], pin: '', breakMin: 0, words: '', welcomed: false, resume: null, n: 2 });
 G.data = fresh();
-try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && Array.isArray(d.players) && d.players.length) G.data = Object.assign(fresh(), d); } catch (e) {}
+G.load = text => { const d = JSON.parse(text); if (!d || !Array.isArray(d.players) || !d.players.length) throw new Error('not a save');
+  const f = fresh(), out = Object.assign(f, d); for (const k of ['last', 'best', 'wins', 'pb', 'h2h', 'plays', 'social', 'stick', 'stars', 'levels']) if (!out[k] || typeof out[k] !== 'object') out[k] = {};
+  for (const k of ['fav', 'hidden']) if (!Array.isArray(out[k])) out[k] = []; if (!out.daily || !Array.isArray(out.daily.done)) out.daily = { date: '', done: [] };
+  if (d.welcomed === undefined) out.welcomed = d.players.some(p => !/^Player \d$/.test(p.name)) || Object.keys(out.wins).length > 0;
+  return out; };
+try { const t = localStorage.getItem(KEY); if (t) G.data = G.load(t); } catch (e) {}
 G.save = () => { try { localStorage.setItem(KEY, JSON.stringify(G.data)); } catch (e) {} };
+/* a code a grown-up can copy to move players and scores to another iPad */
+G.exportCode = () => 'RR1:' + btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({}, G.data, { resume: null, pin: '' })))));
+G.importCode = code => { const t = String(code).trim(); if (!t.startsWith('RR1:')) throw new Error('not a code'); const d = G.load(decodeURIComponent(escape(atob(t.slice(4))))); d.pin = G.data.pin; d.resume = null; G.data = d; G.save(); };
 G.player = id => id === 'bot' ? G.bot : G.data.players.find(p => p.id === id);
 G.newPlayer = () => { const d = G.data, used = d.players.map(p => p.color), usedF = d.players.map(p => p.face); d.n++;
   const color = G.range(8).find(i => !used.includes(i)), face = G.faces.find(f => !usedF.includes(f));
   const p = { id: 'p' + Date.now().toString(36) + G.rand(99), name: 'Player ' + (d.players.length + 1), face: face || G.pick(G.faces), color: color === undefined ? G.rand(8) : color };
   d.players.push(p); G.save(); return p; };
+G.dropPlayer = p => { const d = G.data; d.players = d.players.filter(x => x.id !== p.id); for (const k of ['wins', 'pb', 'plays', 'social', 'stick', 'stars', 'levels']) delete d[k][p.id];
+  for (const k in d.h2h) if (k.split('|').includes(p.id)) delete d.h2h[k]; G.save(); };
 /* wins are counted for each player and each game */
 G.addWin = (pid, gid) => { if (pid === 'bot') return; const w = G.data.wins[pid] || (G.data.wins[pid] = {}); w[gid] = (w[gid] || 0) + 1; G.save(); };
 G.winsOf = pid => Object.values(G.data.wins[pid] || {}).reduce((a, b) => a + b, 0);
-/* best scores: key is the game plus its setting, low is true when a smaller number is better */
+/* best scores: key is the game plus its setting, low is true when a smaller number is better.
+   The best on this iPad is kept in best, and each player's own best in pb. */
 G.bestOf = key => G.data.best[key] || null;
-G.tryBest = (key, v, who, low) => { const b = G.data.best[key]; if (!low && v <= 0) return false; if (b && (low ? v >= b.v : v <= b.v)) return false; G.data.best[key] = { v, who }; G.save(); return true; };
+G.tryBest = (key, v, who, low, pid) => { if (!low && v <= 0) return false;
+  if (pid && pid !== 'bot') { const mine = G.data.pb[pid] || (G.data.pb[pid] = {}); if (mine[key] === undefined || (low ? v < mine[key] : v > mine[key])) mine[key] = v; }
+  const b = G.data.best[key]; if (b && (low ? v >= b.v : v <= b.v)) { G.save(); return false; } G.data.best[key] = { v, who }; G.save(); return true; };
 
 /* ---------- sound: little beeps made on the spot, no sound files ---------- */
 let AC = null;
@@ -74,6 +93,9 @@ const SFX = {
   place: () => tone(340, .1, { to: 230, type: 'sine', v: .18 }),
   drop: () => { tone(260, .13, { to: 110, type: 'sine', v: .2 }); tone(90, .08, { at: .13, type: 'sine', v: .16 }); },
   flip: () => tone(760, .04, { type: 'square', v: .035 }),
+  card: () => { tone(1200, .03, { type: 'square', v: .025 }); tone(500, .05, { at: .02, to: 300, type: 'sine', v: .08 }); },
+  dice: () => [0, .05, .1, .16].forEach((at, i) => tone(300 + i * 90 + Math.random() * 80, .04, { at, type: 'square', v: .04 })),
+  whoosh: () => tone(300, .18, { to: 900, type: 'sine', v: .07 }),
   good: () => { tone(660, .1); tone(880, .16, { at: .09 }); },
   bad: () => tone(210, .24, { to: 120, type: 'sawtooth', v: .06 }),
   pop: () => tone(880, .08, { to: 260, type: 'square', v: .06 }),
@@ -83,14 +105,29 @@ const SFX = {
   go: () => tone(880, .3, { type: 'square', v: .06 }),
   count: () => tone(440, .12, { type: 'square', v: .05 }),
   crown: () => [659, 784, 988].forEach((f, i) => tone(f, .12, { at: i * .07, v: .1 })),
+  sticker: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, .14, { at: i * .06, type: 'sine', v: .1 })),
   splash: () => tone(500, .25, { to: 160, type: 'sine', v: .1 }),
   boom: () => { tone(120, .3, { to: 50, type: 'sawtooth', v: .14 }); tone(300, .12, { to: 90, type: 'square', v: .07 }); },
-  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .2, { at: i * .11, v: .13 })),
+  win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, .2, { at: i * .11, v: .13 })); [262, 330, 392].forEach(f => tone(f, .5, { at: .44, type: 'sine', v: .06 })); },
   lose: () => [392, 330, 262].forEach((f, i) => tone(f, .24, { at: i * .17, type: 'sine', v: .13 })),
   tie: () => [440, 440].forEach((f, i) => tone(f, .16, { at: i * .2, type: 'sine', v: .12 })),
   note: i => tone(NOTES[i % NOTES.length], .32, { type: 'sine', v: .2 })
 };
 G.sfx = (name, x) => { try { if (SFX[name]) SFX[name](x); } catch (e) {} };
+
+/* ---------- music: a soft tune on the shelf, made from notes like the sounds are. Off until someone turns it on. ---------- */
+const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784];
+const TUNE = [4, 2, 5, 2, 4, 2, 1, 2, 3, 1, 4, 1, 3, 1, 0, 1, 5, 3, 6, 3, 5, 3, 2, 3, 4, 2, 5, 4, 2, 1, 0, -1];
+const BASS = [131, 131, 110, 110, 175, 175, 196, 196];
+let musicT = 0, beat = 0;
+G.music = on => { clearInterval(musicT); musicT = 0; if (!on || !G.data.music || G.data.mute) return;
+  musicT = setInterval(() => { const a = G.audio(); if (!a || a.state !== 'running' || document.hidden) return; const n = TUNE[beat % TUNE.length];
+    if (n >= 0) tone(SCALE[n], .24, { type: 'triangle', v: .03 }); if (beat % 4 === 0) tone(BASS[(beat >> 2) % BASS.length], .55, { type: 'sine', v: .045 }); beat++; }, 235); };
+
+/* ---------- reading out loud, for children who are still learning to read ---------- */
+G.canSpeak = () => { try { return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined'; } catch (e) { return false; } };
+G.hush = () => { try { window.speechSynthesis.cancel(); } catch (e) {} };
+G.speak = text => { if (!G.canSpeak()) return; try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = .9; u.lang = 'en-US'; window.speechSynthesis.speak(u); } catch (e) {} };
 
 /* ---------- a game adds itself to the shelf with G.game({...}) ---------- */
 G.game = def => { G.games[def.id] = def; G.list.push(def); };

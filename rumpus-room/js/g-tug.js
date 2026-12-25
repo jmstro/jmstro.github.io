@@ -11,7 +11,8 @@ G.game({ id: 'tug', name: 'Tug of War', blurb: 'Tap, tap, tap to pull!', tint: '
     const pads = [padOf(0), padOf(1)], flag = h('i.tug-flag'), big = h('div.tug-count', { role: 'status' }), rope = h('div.tug-rope', h('i.tug-line'), h('i.tug-mark.a'), h('i.tug-mark.b'), flag);
     const box = h('div.tug', pads[1], rope, pads[0], big); c.stage.append(box); c.fit((W, H) => ({ a: W / H }));
     const stars = () => pads.forEach((p, i) => { p.querySelector('.tug-wins').textContent = '★'.repeat(wins[i]) + '☆'.repeat(2 - wins[i]); });
-    const pull = i => { if (!live) return; pos = G.clamp(pos + (i === 0 ? PULL : -PULL), -1, 1); G.sfx('tick'); pads[i].classList.remove('hit'); void pads[i].offsetWidth; pads[i].classList.add('hit');
+    const power = ps.map(p => PULL * (1 + .18 * (p.bot ? 0 : p.boost || 0)));
+    const pull = i => { if (!live) return; pos = G.clamp(pos + (i === 0 ? power[0] : -power[1]), -1, 1); G.sfx('tick'); pads[i].classList.remove('hit'); void pads[i].offsetWidth; pads[i].classList.add('hit');
       if (Math.abs(pos) >= 1) { live = false; const w = pos > 0 ? 0 : 1; wins[w]++; stars(); G.sfx(ps[w].bot ? 'bad' : 'good'); big.textContent = (ps[w].bot ? 'Computer' : ps[w].name) + ' wins the round!'; box.classList.remove('live');
         if (wins[w] >= 2) return c.after(1100, () => c.end({ winner: w, sub: wins[0] + ' rounds to ' + wins[1] })); c.after(1700, ready); } };
     const ready = () => { pos = 0; shown = 0; live = false; const steps = ['3', '2', '1', 'PULL!'];
