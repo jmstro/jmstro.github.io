@@ -47,7 +47,7 @@ The game measures the iPad and picks a picture quality by itself. To choose one 
 
 Nothing, when playing solo. Names, points and karts stay on the iPad.
 
-Playing together uses free public meeting points so the iPads can find each other: the PeerJS server, and the EMQX, HiveMQ and Mosquitto message servers. Google and Cloudflare servers help the iPads learn their own address. The notes sent there are scrambled and never have a name in them. Names, karts and the race itself go over a private, encrypted line between the iPads. If a WiFi network blocks devices from talking to each other, the race is passed along through a relay, still encrypted.
+Playing together uses free public meeting points so the iPads can find each other: the PeerJS server, and the EMQX, HiveMQ and Mosquitto message servers. Google and Cloudflare servers help the iPads learn their own address. The PeerJS server gets an ordinary connection request, which has network addresses in it but never a name. The notes left at the message servers are scrambled, and have no names in them either. Names, karts and the race itself go over a private, encrypted line between the iPads. If a WiFi network blocks devices from talking to each other, the race is passed along through a relay, still encrypted.
 
 ## The files
 
