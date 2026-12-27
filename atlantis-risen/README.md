@@ -8,7 +8,7 @@ A co-op puzzle adventure for iPad and iPhone. The lost city has risen out of the
 
 1. Open the link in Safari (iOS or iPadOS 15 or newer).
 2. Tap Share, then Add to Home Screen.
-3. Open Atlantis Risen from its new picture and make an explorer. Leave it open for a few minutes the first time so everything can save itself (about 50 MB, so use WiFi). Safari and the Home Screen app keep separate saves, so make the explorer in the app.
+3. Open Atlantis Risen from its new picture and make an explorer. Leave it open for a few minutes the first time so everything can save itself (about 115 MB, so use WiFi). Safari and the Home Screen app keep separate saves, so make the explorer in the app.
 4. Hold the device sideways.
 
 ## Play together
@@ -56,10 +56,14 @@ Playing together uses the same free public meeting points as Capy Kart so the de
 ## The files
 
 - `index.html` starts the game. All of the code is in `app.js`, and the look of the menus is in `style.css`.
-- `assets/` holds the worlds (`c0.bin` to `c12.bin`), the explorers (`chars.bin`), stone and plant pictures, skies, and sound (`a/`). The clue paintings are drawn on the device while it plays.
+- `assets/` holds the worlds (`c0.bin` to `c12.bin`) with the light in them (`l*.webp`, `s*.webp`), the explorers (`chars.bin`, `hair.webp`), stone, cloth and plant pictures (`t/`), skies, and sound (`a/`). The clue paintings are drawn on the device while it plays.
 - `sw.js` saves everything on the device. An update only downloads what changed.
 - The version number is in the corner of the title screen and at the bottom of Settings. Devices playing together need the same one.
 
 ## Credits
 
-Everything in the game (worlds, explorers, statues, pictures, music and sounds) was made for it. 3D drawing: three.js (MIT License). Collision: three-mesh-bvh (MIT License). Unpacking: fflate (MIT License). The Oracle's voice was made with Kokoro (Apache License 2.0). Fonts: Cinzel and Nunito (SIL Open Font License).
+The worlds, explorers, puzzles, clue paintings, music and sounds were made for this game.
+
+The stone, wood, metal, cloth, plant and rock surfaces, a number of small objects (vases, crates, baskets, sea-creature bronzes, boulders, driftwood) and the photographed skies started from scans by Poly Haven (polyhaven.com) and ambientCG (ambientcg.com). Both give their work away under CC0, free for any use.
+
+3D drawing: three.js (MIT License). Collision: three-mesh-bvh (MIT License). Unpacking: fflate (MIT License). Picture unpacking: Basis Universal transcoder (Apache License 2.0). The Oracle's voice was made with Kokoro (Apache License 2.0). Fonts: Cinzel and Nunito (SIL Open Font License).
