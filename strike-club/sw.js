@@ -1,0 +1,66 @@
+const version='strike-club-offline-07bc50d0f31c';
+const list=["./","academy.js","app.js","arena.js","assets/arena-grain.webp","assets/arena-grass.webp","assets/arena-people.bin","assets/arena-sky-day.webp","assets/arena-sky-dusk.webp","assets/arena-sky-grey.webp","assets/arena-sky-night.webp","assets/arena-trees.webp","assets/athlete-face1.webp","assets/athlete-face2.webp","assets/athlete-face3.webp","assets/athlete-hair.webp","assets/athlete-kit-m.webp","assets/athlete-kit-n.webp","assets/athlete-skin-m.webp","assets/athlete-skin-n.webp","assets/athlete-skin.webp","assets/athlete.bin","assets/barlow-condensed-latin-700-normal.woff2","assets/barlow-condensed-latin-800-italic.woff2","assets/barlow-condensed-latin-800-normal.woff2","assets/barlow-condensed-latin-900-italic.woff2","assets/barlow-condensed-latin-900-normal.woff2","assets/barlow-latin-500-normal.woff2","assets/barlow-latin-700-normal.woff2","assets/cast.webp","assets/club.webp","assets/crowd-atlas.webp","assets/faces1.webp","assets/faces2.webp","assets/faces3.webp","assets/faces4.webp","assets/fields.webp","assets/icon180.png","assets/icon192.png","assets/icon512.png","assets/league.webp","assets/managers.webp","assets/motion.bin","assets/portraits.webp","assets/practice.webp","assets/sound-field.mp3","assets/sound-loops.mp3","assets/sound-stand.mp3","assets/stands.webp","assets/theme.mp3","assets/venues.webp","assets/voice-lines.mp3","assets/voice-names.mp3","athlete-anim.js","athlete-model.js","awards.js","boot.js","career.css","career.js","club.css","data.js","device.css","device.js","draft.js","drills.css","drills.js","engine.js","fallback.js","family.js","fonts.css","gfx-core.js","hub.js","icons.js","looks.js","managers.js","manifest.webmanifest","modes.js","offline.js","pitch.js","play.css","play.js","rise.js","season.css","season.js","sound.js","stadium.js","style.js","team.js","three.min.js","voice.js","wifi-licenses.txt","wifi-match.js","wifi-pair.js","wifi-qr.js","wifi.css","wifi.js"];
+const sums={"academy.js":"3d8746e58c6c5a0b805cef1fa7bdaf127fa3d01688bfaffeab09bd5c53b13229","app.js":"449d895753e0d6d47e12230a9af20fb877d9babb3eae8afd91e2c45255474843","arena.js":"8f18f81136fe9dfecec141f154abe389a27ee4992084fe7309457f135d4a2a88","assets/arena-grain.webp":"9d21bf5770413238be54da9aacb814530801bdb926a5af0970276acf8294cf45","assets/arena-grass.webp":"b274481451267f0d89a9f48397d871dc50ec2fecc94361f9d68a336f3b3bb77e","assets/arena-people.bin":"4a04eb65ce084e50e88292dfd43e480b357a7768b56e8c5a74b4c3f7e8d60702","assets/arena-sky-day.webp":"0e8b719d5ddd8922898ea7a0fcac3660f2562c9c28c51ba5036a77b55252be78","assets/arena-sky-dusk.webp":"a8afaa699d2dbb81fe4a6f4331422e5368e9c4cd02b84138da466f60540b7895","assets/arena-sky-grey.webp":"b092b8612ca0c02056011f5ab71e37d524e2f6873cc4962e21df66cc44b5350b","assets/arena-sky-night.webp":"7f7f57ac81c83903a73665711edba2253772792881e53fdd96c1a6440046ae26","assets/arena-trees.webp":"3f61bc76e4058dd375549534b80f5fcb80dff1bc6c679d9f78bd8c796cc0de00","assets/athlete-face1.webp":"7650183fc959132543e98a1cd1bdb4ba1237841bacf99967d1ad5bbb835d5f43","assets/athlete-face2.webp":"0b930b122f336758c75f59808d42922ceef158a1c2ec8c90d6aa44a87028d3c1","assets/athlete-face3.webp":"46d1eb18f6b86d1c7223e5d7a92524aad8551e3c6ba3595a86993d924c6e343d","assets/athlete-hair.webp":"338259739490a8b1d44ce564ddfdadcef6071659ad1a30eb7d2e041703cd26ec","assets/athlete-kit-m.webp":"ca608fbca3292ce17f0c2ef743d6af4b2a6e35ea88ba68a5cb8b8b01d9626263","assets/athlete-kit-n.webp":"d8de3b8ade381eac2ed499baff25b77ee41ce6d58a9cbc6a8daaba82ac9599db","assets/athlete-skin-m.webp":"cb1f8167cb31e6f5c9f409c359b55d03c731e96e22b23b032224b5701db7df8b","assets/athlete-skin-n.webp":"d2d4bfd4a7b2e475d93c350e21790f3d6d5e1fa0e1ed0d797661f023576cbe20","assets/athlete-skin.webp":"6f89bed4bfb7f24134488b7c81d56d2d12158bc750f54604ffdbcfcdcda6b5f3","assets/athlete.bin":"875c281c38b549ebdfb872d6c2ff25ae0b74d852e57f403503e77849092adc9f","assets/barlow-condensed-latin-700-normal.woff2":"3787a5a419171630e6890cfa47c4da067474d005cd0ff8dc11ec090fdc3ee2b8","assets/barlow-condensed-latin-800-italic.woff2":"59b48100622b2dea5b10bbf9e98d02eecf20ea8ae000821877f2d470ec16ee55","assets/barlow-condensed-latin-800-normal.woff2":"2515494e8cc2ca07c86ea78766cfa104b796aa6ed5d66821c01d51dbb0b52bce","assets/barlow-condensed-latin-900-italic.woff2":"b58672f4b405724353d140e19cfead74fefc9004271e846d4884cd9b76f36dbf","assets/barlow-condensed-latin-900-normal.woff2":"aa01966de3f608a765a172237a3ffc6161fe4c7e3870b1a904dc6437e54c4e24","assets/barlow-latin-500-normal.woff2":"cd759df8ef9efc98fee14307b4eb5ba27f08b1f8f2f3ad2872432e25c89907a8","assets/barlow-latin-700-normal.woff2":"2d797dd8b35dcb3413e1af9d7052b3f4f8c341a147cdcb01f4f06af80db53289","assets/cast.webp":"6e5cb5a6e4d705805566c633826b3d6d5dcb04d2aa6afc278413b68bbcadc794","assets/club.webp":"909fd0495260a8edf9533e1a01bf331bfa5caada419d4f28bd8621c015c285b1","assets/crowd-atlas.webp":"b3770e412d26a6ab66ad2dd56c4a1d5e144a955d3aa94fd71b63adfda44befe0","assets/faces1.webp":"5b1a99a118fc9b9278e999935823b5c43d2d94d22006c0d63cfb7d810ca4853d","assets/faces2.webp":"d3c9ef9e728dc6830d8bc07ff3f3479f24f17481970a18136721214a28b6e8db","assets/faces3.webp":"540a4ada80d615b90b26a57ddb3ca4ec7766cd12045b520ad8aa3d6f6d1c6d47","assets/faces4.webp":"725156c9a0dd4be8b1b688f46da2aab5e8121adeadd90eab4b9207c16ff0274b","assets/fields.webp":"170eaa6db7a6b494704e73da8d5a7a057d945da8590ef944db5f1b59a52533b4","assets/icon180.png":"185319adc3acea0b60255b177488e22f2bf6b7aff608efa53bdc78c423b74158","assets/icon192.png":"bd16096991d2f593d0ebf771ac2b1be41118f56ee287d9ca2266deb66f0a3b72","assets/icon512.png":"c8a04a0f31e6e3706aca0cd9efffeb49a44d24c9f603c379e21751adbc03fdcf","assets/league.webp":"d9461a0b3a38b29be0a63ab3119caa78d8704d844b180d6fa5477b472c287052","assets/managers.webp":"e5e1f7443f0308897d3254a5045035a40cbc1bab9f28fba9645de86921b1557a","assets/motion.bin":"e24ab6dc32a4091dcc69475aa843ae69d65b2b2da7dca812aab53553975dc31c","assets/portraits.webp":"dee616ab1711bc216fcaba4eaa28b1dbfe97aab28da22d072ec00b13d6bce50e","assets/practice.webp":"4a69538bf1067b5387892320e785d32cae2cccf74cd767eadce7fafe9f20f9f0","assets/sound-field.mp3":"62853614eeea10d9a0c183947a60cc16ec3ab2a8d0fe787bf45befb66ecd17aa","assets/sound-loops.mp3":"533db47885abc20eec16af98dfefb83a4bc326a53a22b7e912d436949c66e182","assets/sound-stand.mp3":"b67bdf2da3b908fbc02c8ec7f48f706ce25d73e94c3688a62c7335f36b80ba33","assets/stands.webp":"6871df42e4d2c41570748a86b4c2174ed0e460ae2bf6865b2e939b10402d4e74","assets/theme.mp3":"718955fe767733e027a53a2a655e0d4dd425533ab853d087aa44ba31bada04e4","assets/venues.webp":"23b4cdff632c87d97ad7aee8e9613d8f0691ad391270b058d4728e933896b403","assets/voice-lines.mp3":"6dbb6cecd8c64de73e0eaebec50615c9dde03d7f24fd3f9d975b785f8bb91f82","assets/voice-names.mp3":"c382bdd84b53fadaaccea8c4c7f6c4fc26689ad39dae1ff61617d4068f42b4f2","athlete-anim.js":"f6222ebcd46ac7298f81c22f020a5e998b017d2e6cf5f29259902dd7a365bb4b","athlete-model.js":"bf63af32d1588cb7b6854b6b8bde86cd50e2f104c2f8c6c7f50338fc4343f9ff","awards.js":"353500e6b989abba00d1f3085734ab06e9d78d4edc3d01f100bc748e46bb8698","boot.js":"af2cd1589b1aa7f054e479ef457a5ce606fd3f543970b04850da2c7302b730e6","career.css":"71820cdb7d8c4c247061d2d02f9b159f4c4b403140842d42e97d1b05fba645fb","career.js":"a995e19205f05ab8465c009bb016a05554e7420719e34f009f8f2e839ea35871","club.css":"e01f05954a570ed2c4aee0774298bcd0519bfc1cf2126003017a8698b9fa8e3c","data.js":"8a66e2e8e6bac4298240d51619897742e7abfd46e8240da2f75364d68c479b5c","device.css":"bce44d0e949f010d94b2c7e21db0f307e7d2ca9a834548e61ca506b542a877d3","device.js":"50f8fb4b1102f2c69a40b423342abba71f625b1c22f8338b11e479b3bb0d9b3d","draft.js":"d45e9f68ebeabe8d28a8fd410975718d959df8f8cbd072a566a722ba82936751","drills.css":"b48d5209f3103abb51f9c33d107de6ab5a124c4ddc27edbcdff3b0bd41ac37aa","drills.js":"1d618f01c9f56e925bedd1b6570d9cb17efacd15f8458d151201d4e0bc426b12","engine.js":"d77c1bf054dbaf2ce8d9476bf1bd3b07142319b6f8709b8269354d63c46aebb5","fallback.js":"1922a161340941471d965c04c67aba5cb49b868ea97a353ea9053fd609c2e858","family.js":"f2e41b6ac5c0c22d58908427e3c4c72f710035ae0b86bdc875000ffb697e19b3","fonts.css":"7b7dee84a826120da43bac7b47a07bf05655c523a441967279bb875e0abb577c","gfx-core.js":"f3657b900014ab889055e2c160911f768fdae0403858da887ba730b83ed6ff08","hub.js":"29ec3378da6a23f04f511d0efb52c129adcd77a3bc8f04480b65faaac51e85da","icons.js":"3d86f54ec670adf79f20e55f5b6cdab94733db5124865d1c2435d5b35ad97140","looks.js":"c44e7c5b6fff113bbbd03e93ca89dadf2ab56dd991041afffa048e883942fc83","managers.js":"0c366ccda00762de27ef690b713c9ed16c4b5d28c297b1c7018f3953f82b2cf9","manifest.webmanifest":"6e8300d8e803f5e76b35699305e8b58c0383a942dc6a13b0254bb4305d4a1607","modes.js":"a2488c62aa89d52eb4d0f6ade683240fc0ed331d316a503dcee09a46f5c39d6f","offline.js":"46bf009e8c5d5c2ebf588db2fdbc0e263eaaccaa283b69edd984f40341f5d2d4","pitch.js":"ab1cd1c4d4f69da9f51be35d32d2b54a72057f45d3e3f021cff4cfe556cb04ca","play.css":"1395c2a84fb053b08916ad9c4a0715a5417252dcd10c181415f7c5da8204175b","play.js":"bdde0cc112926e9b4ba82f052115062903bd8f1543790d93a520316acdab0d55","rise.js":"7cb0e910470c88a0bc3a9a408aaef999e26d205f373b9ed29d035c4996f4491e","season.css":"ef5bbc6d366a906320c3a5b2045fde3b74af4a8dc814e46103abbb0b705ca7b0","season.js":"914b416f943c562f8de3f5c510a0e90cbbd66587465fbf02086501af43ac70be","sound.js":"6c2db031ff33afb81908c947b0a2674ae4a4ee10cae718cd2d133433977eeb37","stadium.js":"d8267cb7f6553cb498eb10a546ab9dd6f39f5fa5ed1102b270fd49f3ed3d28b2","style.js":"52c443d3fa3adc0869e61383322ec8d6fb4a33e2b77aa4437b2aa88546589f0b","team.js":"01d6812b22629d71d802b710239d3dd809d3e7ae366e3cd9c7c40ed9562098e2","three.min.js":"bd2611555eed0541625b757e3fdbbc56cc5fecfa5a2f169dcf31e337bbf69295","voice.js":"2d84dc70a4c2968d873d9a05a07ee1ea5f31f26e0342a4e6f3e7d3596552e467","wifi-licenses.txt":"4cf1859fbb68395ee19d8ab8131680a608d9083ab7c5637ec22cca7ba976cb95","wifi-match.js":"229428631685f47f334cb6e5f8080f7ff15c63a8afb163f1fc80f63c50e33897","wifi-pair.js":"55e0862a11b4a1bc5145e546fd5e862e9dcf9c29840e4b66072055aac5829f23","wifi-qr.js":"0e64ff2a5a7bc76d0ab73885ae547a9d0a6ebd8baca4b377929308358a8cfe70","wifi.css":"ac7d9a0a482502f4a203687cf089a2e020fc6d2699321218258b2249fee2b3b7","wifi.js":"ace462d96c39a2ce7f8c559759fe44b51e4b180c9803dde6091a8d1f3ed5c10e"};
+const root=self.registration.scope;
+const prefixes='strike-club-offline-';
+const files=new Set(list.map(x=>new URL(x,root).href));
+async function inspect(response,url){
+ if(!response||!response.ok||response.type==='opaque')return false;
+ if(url===root){
+  const text=await response.text();
+  return text.includes('<main id="club">')&&text.includes('device.js')&&text.includes('play.js')
+ }
+ const bytes=await response.arrayBuffer();
+ if(!bytes.byteLength)return false;
+ if(!self.crypto?.subtle)return true;
+ const hash=new Uint8Array(await self.crypto.subtle.digest('SHA-256',bytes));
+ return Array.from(hash,x=>x.toString(16).padStart(2,'0')).join('')===sums[url.slice(root.length)]
+}
+async function saveOne(store,url){
+ const response=await fetch(url,{cache:'no-store',credentials:'same-origin'});
+ if(!response.ok||response.redirected||response.type==='opaque')throw Error('Unavailable');
+ if(url===root){
+  const html=await response.clone().text();
+  if(!html.includes('<main id="club">')||!html.includes('play.js'))throw Error('Wrong launch page');
+ }else if((response.headers.get('content-type')||'').toLowerCase().includes('text/html'))throw Error('Unrecognized response');
+ if(!await inspect(response.clone(),url))throw Error('Check file version');
+ await store.put(url,response.clone());return response
+}
+async function checkAll(store,force,audit=false){
+ const keys=force?[]:await store.keys();
+ const cached=new Set(keys.map(k=>k.url));
+ const queue=[...files].filter(u=>audit||!cached.has(u));
+ await Promise.all(Array.from({length:5},async()=>{while(queue.length){const url=queue.pop();
+  if(audit&&cached.has(url)){
+   try{if(await inspect(await store.match(url,{ignoreVary:true}),url))continue}catch{}
+  }
+  await saveOne(store,url)}}));
+ const now=new Set((await store.keys()).map(k=>k.url));
+ if(![...files].every(u=>now.has(u)))throw Error('Needs download')
+}
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const store=await caches.open(version);
+ await checkAll(store,true);
+ await self.skipWaiting()
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const name of await caches.keys())if(name.startsWith(prefixes)&&name!==version)await caches.delete(name);
+ await self.clients.claim()
+})()));
+self.addEventListener('message',event=>{
+ if(!['audit','check'].includes(event.data)||!event.ports[0])return;
+ event.waitUntil((async()=>{
+  try{const store=await caches.open(version);await checkAll(store,false,event.data==='audit');event.ports[0].postMessage({ok:true,count:files.size,version})}
+  catch{event.ports[0].postMessage({ok:false})}
+ })())
+});
+self.addEventListener('fetch',event=>{
+ if(event.request.method!=='GET')return;
+ const url=new URL(event.request.url);url.search='';url.hash='';
+ let dest=url.href;if(dest===root+'index.html')dest=root;
+ if(!files.has(dest))return;
+ event.respondWith((async()=>{
+  const store=await caches.open(version);
+  return await store.match(dest,{ignoreVary:true})||saveOne(store,dest)
+ })())
+});
