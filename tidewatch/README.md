@@ -18,7 +18,7 @@ GitHub Pages can't run a server, so the players' devices keep the room themselve
 
 ## What leaves the device
 
-Nothing, when playing solo. Playing together passes the room's progress through free public message relays (EMQX, HiveMQ, Mosquitto and Eclipse). It is scrambled with a key made from the room code. There are no names and no chat. Anyone with the five digits can join, so only share them with your crew.
+Nothing, when playing solo. Playing together passes the room's progress through free public message relays (EMQX, HiveMQ and Mosquitto). It is scrambled with a key made from the room code. There are no names and no chat. Anyone with the five digits can join, so only share them with your crew.
 
 ## The files
 

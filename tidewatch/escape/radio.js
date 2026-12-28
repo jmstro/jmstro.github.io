@@ -5,7 +5,7 @@
 // public MQTT relays, several at once, scrambled with a key made from the room code.
 import {fresh,transition,view,record} from './state.js'
 const net=(typeof window!=='undefined'&&window.TW_NET)||{}
-const relays=net.brokers||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://mqtt.eclipseprojects.io/mqtt']
+const relays=net.brokers||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt']
 const TTL=24*3600*1000
 const enc=new TextEncoder(),dec=new TextDecoder()
 const hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('')
