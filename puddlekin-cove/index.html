@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#61cecb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Puddlekin Cove</title>
+<meta name="description" content="Hatch, care for and dress up island pets. Explore, play games, decorate a home and visit with family.">
+<meta name="robots" content="noindex"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Puddlekin"><meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website"><meta property="og:title" content="Puddlekin Cove"><meta property="og:description" content="Hatch, care for and dress up your own island pets.">
+<meta property="og:url" content="https://jmstro.github.io/puddlekin-cove/"><meta property="og:image" content="https://jmstro.github.io/puddlekin-cove/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css"><link rel="preload" as="image" href="assets/starters.webp"><link rel="preload" href="assets/title.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<div id="stage"><canvas id="world"></canvas></div>
+<div id="fx"></div><div id="hud"></div><div id="overlay"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<section id="load"><div class="shell"></div><h1>Puddlekin Cove</h1><div id="status">Waking up the island…</div></section>
+<script type="module">import('./app.js').catch(e=>{console.error(e);document.querySelector('#status').textContent='Couldn’t open the cove. '+e.message;let b=document.createElement('button'); b.textContent='Try again';b.onclick=()=>location.reload();document.querySelector('#load').append(b)})</script>
+</body></html>

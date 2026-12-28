@@ -1,0 +1,1 @@
+{"name":"Puddlekin Cove","short_name":"Puddlekin","display":"standalone","scope":"./","start_url":"./","theme_color":"#61cecb","background_color":"#7bd6f8","orientation":"any","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"assets/icon.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
