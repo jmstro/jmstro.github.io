@@ -1,1 +1,42 @@
-{"name":"Atlantis Risen","short_name":"Atlantis","description":"A co-op puzzle adventure for two to five explorers on the same WiFi.","start_url":"./","scope":"./","display":"fullscreen","orientation":"landscape","background_color":"#061726","theme_color":"#0b2238","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+ "name": "Atlantis Risen",
+ "short_name": "Atlantis",
+ "description": "The lost city has risen from the sea, and no gate opens for one alone. A puzzle adventure for two to five explorers on the same WiFi.",
+ "lang": "en",
+ "dir": "ltr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "landscape",
+ "background_color": "#061726",
+ "theme_color": "#092a45",
+ "categories": [
+  "games",
+  "kids",
+  "entertainment"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-mask-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

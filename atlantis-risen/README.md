@@ -13,11 +13,11 @@ A co-op puzzle adventure for iPad and iPhone. The lost city has risen out of the
 
 ## Play together
 
-1. On one device tap Set sail, then Lead an expedition.
-2. On the others tap Set sail. The expedition shows up by itself. Tap Join.
+1. On one device tap Play together, then Lead an expedition.
+2. On the others tap Play together. The expedition shows up by itself. Tap Join.
 3. If it does not show up, tap Type a code and enter the 4 numbers from the first device.
-4. The leader taps Begin. Begin stays grey until a second explorer has joined. Everyone arrives in the Harbor Square, and the whole team walks through a gate together to start a chapter.
-5. For a harder journey, the leader can switch on Challenge before tapping Begin.
+4. The leader taps Start. Start stays grey until a second explorer has joined. Everyone arrives in the Harbor Square, and the whole team walks through a gate together to start a chapter.
+5. For a harder journey, the leader can switch on Challenge before tapping Start.
 
 The game will not run with one explorer. If everyone else drops out, it waits. Someone who drops out can come back with the same code and carries on where the team is. If the leader's device goes away, another explorer can carry on as leader.
 
@@ -29,7 +29,8 @@ The devices need internet to find each other. After that they talk straight to e
 - Puzzles in the style of Myst and escape rooms: clues painted in one place belong to a lock somewhere else, sometimes in another chapter, and nothing tells you what to do. Every chapter needs at least two explorers working in different places at the same moment. With three to five, extra jobs light up.
 - The answers are shuffled each time a chapter starts, so a friend's answer from last week will not work.
 - Challenge: the puzzles have fewer safety nets, and the Oracle says less and makes you wait longer.
-- A journal that keeps every painting, tablet and letter an explorer has looked at closely, with a page to draw on for each chapter.
+- Three medals in every chapter: no hints, the Star Pearl, and a time to beat. They are kept and shown next to each chapter.
+- A journal that keeps every painting, tablet and letter an explorer has looked at closely, with a page to draw on for each chapter. Pull a picture bigger with two fingers.
 - A hidden room with a Star Pearl in every chapter.
 - The Oracle's shells tell the story out loud and give hints, a small one first and a bigger one after a wait.
 - Explorers to design: skin, eyes, 11 hair styles, 12 hair colours, clothes, headgear, capes and packs, face paint and a small friend for the shoulder.
@@ -40,8 +41,12 @@ The devices need internet to find each other. After that they talk straight to e
 - Pinch on the right side to bring the camera closer or further away.
 - The hand button puts down a marker that everyone can see.
 - The round gold button does whatever is in front of you: pull, turn, pick up, place, look. If a ring fills around it, keep holding.
-- Fall in the sea and you are put back where you last stood. Pause has "I am stuck somewhere" if you ever get wedged.
+- Fall in the sea and you are put back where you last stood. Pause has "I am stuck" if you ever get wedged.
 - On a computer: W A S D, drag the mouse to look, E to use, Space to jump.
+
+## Easier to see, easier to hold
+
+Settings has bigger letters, high contrast, less motion, subtitles and left-handed buttons.
 
 ## If it is not smooth
 
@@ -55,7 +60,7 @@ Playing together uses the same free public meeting points as Capy Kart so the de
 
 ## The files
 
-- `index.html` starts the game. All of the code is in `app.js`, and the look of the menus is in `style.css`.
+- `index.html` starts the game. All of the code is in `app.js`, and the look of the menus is in `style.css` and `ui.css`.
 - `assets/` holds the worlds (`c0.bin` to `c12.bin`) with the light in them (`l*.webp`, `s*.webp`), the explorers (`chars.bin`, `hair.webp`), stone, cloth and plant pictures (`t/`), skies, and sound (`a/`). The clue paintings are drawn on the device while it plays.
 - `sw.js` saves everything on the device. An update only downloads what changed.
 - The version number is in the corner of the title screen and at the bottom of Settings. Devices playing together need the same one.
@@ -66,4 +71,4 @@ The worlds, explorers, puzzles, clue paintings, music and sounds were made for t
 
 The stone, wood, metal, cloth, plant and rock surfaces, a number of small objects (vases, crates, baskets, sea-creature bronzes, boulders, driftwood) and the photographed skies started from scans by Poly Haven (polyhaven.com) and ambientCG (ambientcg.com). Both give their work away under CC0, free for any use.
 
-3D drawing: three.js (MIT License). Collision: three-mesh-bvh (MIT License). Unpacking: fflate (MIT License). Picture unpacking: Basis Universal transcoder (Apache License 2.0). The Oracle's voice was made with Kokoro (Apache License 2.0). Fonts: Cinzel and Nunito (SIL Open Font License).
+3D drawing: three.js (MIT License). Collision: three-mesh-bvh (MIT License). Unpacking: fflate (MIT License). Picture unpacking: Basis Universal transcoder (Apache License 2.0). The voices were made with Kokoro (Apache License 2.0). Fonts: Cinzel and Nunito (SIL Open Font License).

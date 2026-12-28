@@ -2,27 +2,107 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Atlantis Risen</title>
+<title>Atlantis Risen: a puzzle adventure for two to five friends</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="description" content="A co-op puzzle adventure for two to five explorers on the same WiFi. The lost city has risen. Open its gates together.">
-<meta name="theme-color" content="#0b2238">
+<meta name="description" content="The lost city has risen from the sea, and no gate opens for one alone. A puzzle adventure for two to five explorers on the same WiFi, for iPad, iPhone and computer.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#092a45">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Atlantis Risen">
+<meta name="apple-mobile-web-app-title" content="Atlantis">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Atlantis Risen">
+<meta property="og:title" content="Atlantis Risen">
+<meta property="og:description" content="The lost city has risen, and no gate opens for one alone. A puzzle adventure for two to five explorers on the same WiFi.">
+<meta property="og:url" content="https://jmstro.github.io/atlantis-risen/">
+<meta property="og:image" content="https://jmstro.github.io/atlantis-risen/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A golden trident on the dome of a white city that rises from the sea at sunrise">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<!-- start-up pictures for the home screen (made by tools/startpics.mjs) -->
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/750x1334.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="start/1334x750.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1242x2208.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="start/2208x1242.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1125x2436.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="start/2436x1125.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/828x1792.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="start/1792x828.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1242x2688.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="start/2688x1242.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1170x2532.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="start/2532x1170.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1179x2556.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="start/2556x1179.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1206x2622.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="start/2622x1206.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1260x2736.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="start/2736x1260.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1284x2778.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="start/2778x1284.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1290x2796.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="start/2796x1290.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start/1320x2868.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="start/2868x1320.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/1488x2266.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="start/2266x1488.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/1536x2048.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="start/2048x1536.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/1620x2160.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="start/2160x1620.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/1640x2360.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="start/2360x1640.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/1668x2224.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="start/2224x1668.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/1668x2388.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="start/2388x1668.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/1668x2420.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="start/2420x1668.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/2048x2732.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="start/2732x2048.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="start/2064x2752.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="start/2752x2064.jpg">
+<!-- /start -->
+<style>html,body{background:#061726}</style>
+<link rel="preload" href="splash.webp" as="image" type="image/webp">
+<link rel="preload" href="ui/logo.webp" as="image" type="image/webp">
 <link rel="preload" href="fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui.css">
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="ui"></div>
 <div id="fade"></div>
-<div id="splash"><div class="sp-in"><div class="logo"><i>Atlantis</i><b>Risen</b></div><div class="sp-bar"><u></u></div><div class="sp-msg">Raising the city</div></div></div>
-<div id="turn"><div><svg viewBox="0 0 64 64"><rect x="20" y="6" width="24" height="44" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 40a26 26 0 0 0 20 18M28 58l-7-1 3-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><p>Turn your device sideways</p></div></div>
-<script src="app.js"></script>
+<div id="splash" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div class="sp-city"><img src="splash.webp" alt="" decoding="sync"></div><div class="sp-deep"><svg viewBox="0 0 2400 100" preserveAspectRatio="none"><defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset=".1" stop-color="#fff3bf" stop-opacity=".75"/><stop offset=".5" stop-color="#9ff5e6" stop-opacity=".3"/><stop offset="1" stop-color="#9ff5e6" stop-opacity="0"/></linearGradient></defs><path d="M0 31Q50 37 75 36Q100 34 125 32Q150 31 175 31Q200 31 225 29Q250 27 275 24Q300 22 325 23Q350 25 375 25Q400 25 425 22Q450 20 475 19Q500 18 525 20Q550 21 575 21Q600 21 625 22Q650 24 675 29Q700 34 725 36Q750 39 775 38Q800 36 825 35Q850 34 875 32Q900 30 925 24Q950 18 975 15Q1000 11 1025 13Q1050 14 1075 16Q1100 18 1125 20Q1150 22 1175 26Q1200 31 1225 34Q1250 37 1275 36Q1300 34 1325 32Q1350 31 1375 31Q1400 31 1425 29Q1450 27 1475 24Q1500 22 1525 23Q1550 25 1575 25Q1600 25 1625 22Q1650 20 1675 19Q1700 18 1725 20Q1750 21 1775 21Q1800 21 1825 22Q1850 24 1875 29Q1900 34 1925 36Q1950 39 1975 38Q2000 36 2025 35Q2050 34 2075 32Q2100 30 2125 24Q2150 18 2175 15Q2200 11 2225 13Q2250 14 2275 16Q2300 18 2325 20Q2350 22 2375 26L2400 31V100H0z" fill="url(#spg)"/><path d="M0 31Q50 37 75 36Q100 34 125 32Q150 31 175 31Q200 31 225 29Q250 27 275 24Q300 22 325 23Q350 25 375 25Q400 25 425 22Q450 20 475 19Q500 18 525 20Q550 21 575 21Q600 21 625 22Q650 24 675 29Q700 34 725 36Q750 39 775 38Q800 36 825 35Q850 34 875 32Q900 30 925 24Q950 18 975 15Q1000 11 1025 13Q1050 14 1075 16Q1100 18 1125 20Q1150 22 1175 26Q1200 31 1225 34Q1250 37 1275 36Q1300 34 1325 32Q1350 31 1375 31Q1400 31 1425 29Q1450 27 1475 24Q1500 22 1525 23Q1550 25 1575 25Q1600 25 1625 22Q1650 20 1675 19Q1700 18 1725 20Q1750 21 1775 21Q1800 21 1825 22Q1850 24 1875 29Q1900 34 1925 36Q1950 39 1975 38Q2000 36 2025 35Q2050 34 2075 32Q2100 30 2125 24Q2150 18 2175 15Q2200 11 2225 13Q2250 14 2275 16Q2300 18 2325 20Q2350 22 2375 26L2400 31V0H0z" fill="#031429"/><path d="M0 31Q50 37 75 36Q100 34 125 32Q150 31 175 31Q200 31 225 29Q250 27 275 24Q300 22 325 23Q350 25 375 25Q400 25 425 22Q450 20 475 19Q500 18 525 20Q550 21 575 21Q600 21 625 22Q650 24 675 29Q700 34 725 36Q750 39 775 38Q800 36 825 35Q850 34 875 32Q900 30 925 24Q950 18 975 15Q1000 11 1025 13Q1050 14 1075 16Q1100 18 1125 20Q1150 22 1175 26Q1200 31 1225 34Q1250 37 1275 36Q1300 34 1325 32Q1350 31 1375 31Q1400 31 1425 29Q1450 27 1475 24Q1500 22 1525 23Q1550 25 1575 25Q1600 25 1625 22Q1650 20 1675 19Q1700 18 1725 20Q1750 21 1775 21Q1800 21 1825 22Q1850 24 1875 29Q1900 34 1925 36Q1950 39 1975 38Q2000 36 2025 35Q2050 34 2075 32Q2100 30 2125 24Q2150 18 2175 15Q2200 11 2225 13Q2250 14 2275 16Q2300 18 2325 20Q2350 22 2375 26L2400 31" fill="none" stroke="#7ff0e0" stroke-opacity=".45" stroke-width="9" vector-effect="non-scaling-stroke"/><path d="M0 31Q50 37 75 36Q100 34 125 32Q150 31 175 31Q200 31 225 29Q250 27 275 24Q300 22 325 23Q350 25 375 25Q400 25 425 22Q450 20 475 19Q500 18 525 20Q550 21 575 21Q600 21 625 22Q650 24 675 29Q700 34 725 36Q750 39 775 38Q800 36 825 35Q850 34 875 32Q900 30 925 24Q950 18 975 15Q1000 11 1025 13Q1050 14 1075 16Q1100 18 1125 20Q1150 22 1175 26Q1200 31 1225 34Q1250 37 1275 36Q1300 34 1325 32Q1350 31 1375 31Q1400 31 1425 29Q1450 27 1475 24Q1500 22 1525 23Q1550 25 1575 25Q1600 25 1625 22Q1650 20 1675 19Q1700 18 1725 20Q1750 21 1775 21Q1800 21 1825 22Q1850 24 1875 29Q1900 34 1925 36Q1950 39 1975 38Q2000 36 2025 35Q2050 34 2075 32Q2100 30 2125 24Q2150 18 2175 15Q2200 11 2225 13Q2250 14 2275 16Q2300 18 2325 20Q2350 22 2375 26L2400 31" fill="none" stroke="#fff6d2" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg></div><i class="sp-ray" style="--x:2%;--w:20%;--r:16deg;--d:11s"></i><i class="sp-ray" style="--x:24%;--w:14%;--r:7deg;--d:8s"></i><i class="sp-ray" style="--x:46%;--w:24%;--r:-2deg;--d:13s"></i><i class="sp-ray" style="--x:74%;--w:16%;--r:-14deg;--d:9s"></i><i class="sp-bub" style="--x:7%;--s:1.5;--d:13s;--e:-2s"></i><i class="sp-bub" style="--x:15%;--s:0.8;--d:10s;--e:-7s"></i><i class="sp-bub" style="--x:24%;--s:2.1;--d:15s;--e:-11s"></i><i class="sp-bub" style="--x:37%;--s:1;--d:9s;--e:-4s"></i><i class="sp-bub" style="--x:48%;--s:0.7;--d:11s;--e:-9s"></i><i class="sp-bub" style="--x:58%;--s:1.7;--d:14s;--e:-1s"></i><i class="sp-bub" style="--x:67%;--s:0.9;--d:10s;--e:-5.5s"></i><i class="sp-bub" style="--x:78%;--s:2.3;--d:16s;--e:-12.5s"></i><i class="sp-bub" style="--x:88%;--s:1.2;--d:12s;--e:-8s"></i><i class="sp-bub" style="--x:95%;--s:0.8;--d:9.5s;--e:-3s"></i><div class="logo"><i>Atlantis</i><b>Risen</b></div><div class="sp-msg"><b class="sp-pct"></b><span class="sp-tip">Raising the city</span></div></div>
+<div id="turn"><div><div class="logo"><i>Atlantis</i><b>Risen</b></div><svg viewBox="0 0 64 64"><rect x="19" y="8" width="26" height="48" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M28.5 49.5h7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><p>Turn your device sideways</p></div></div>
+<script>
+// while the game loads: short tips about playing together
+(function () {
+  var e = document.querySelector('.sp-tip'), T = [
+    "Say out loud what you see. A friend may be looking at the answer.",
+    "Stuck? Swap places. Fresh eyes find new things.",
+    "No gate in Atlantis opens for one alone.",
+    "Two levers far apart? Count to three together.",
+    "Shells tell stories. Find one and listen.",
+    "Look up, look down, and look behind things.",
+    "Point at things, so your friends know where to look.",
+    "Your journal keeps every clue you find.",
+    "Asking for a hint is no shame. Great explorers do it too.",
+    "Everybody on the same WiFi? Then nobody gets lost at sea."], k = (Math.random() * T.length) | 0,
+    v = setInterval(function () {
+      if (!e.isConnected) return clearInterval(v);
+      e.style.opacity = 0;
+      setTimeout(function () { e.textContent = T[k++ % T.length]; e.style.opacity = 1; }, 360);
+    }, 5000);
+})();
+</script>
+<script src="app.js" onerror="document.querySelector('.sp-msg').textContent='The game could not be loaded. Check the WiFi, close it and open it again.'"></script>
 </body>
 </html>
