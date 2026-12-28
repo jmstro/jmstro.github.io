@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Snack Stampede</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Race your friends to catch the runaway snacks in a tiny bakery. One to four players, one delicious stampede!">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#6fd7c5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Snack Stampede">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Snack Stampede">
+<meta property="og:description" content="Race your friends to catch the runaway snacks. One to four players, one delicious stampede!">
+<meta property="og:url" content="https://jmstro.github.io/snack-stampede/">
+<meta property="og:image" content="https://jmstro.github.io/snack-stampede/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Bakery game board. Tap snacks and stars. Avoid purple bugs."></canvas>
+<div id="shade"></div>
+<main></main>
+<div id="tools"></div>
+<div id="hud"></div>
+<div id="overlay"></div>
+<div id="toast" role="status"></div>
+<script src="art.js"></script>
+<script src="rules.js"></script>
+<script src="room.js"></script>
+<script src="game.js"></script>
+<script>
+if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))
+</script>
+</body>
+</html>
