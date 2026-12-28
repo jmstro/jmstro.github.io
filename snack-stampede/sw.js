@@ -1,6 +1,6 @@
 // Keeps the whole game on the device, so playing solo works with no internet.
 // Always takes the newest files when there is internet.
-const NAME='snack-stampede-1'
+const NAME='snack-stampede-2'
 const FILES=['./','style.css','art.js','rules.js','room.js','game.js','manifest.webmanifest','icon-180.png','icon-192.png']
 const base=new URL('./',self.location).pathname
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(NAME);await c.addAll(FILES.map(f=>new Request(f,{cache:'no-cache'})));self.skipWaiting()})()))

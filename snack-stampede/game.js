@@ -123,24 +123,29 @@ function help(){
     '<p class="sub">Choose Create room on one iPad. On the others, choose Join room and enter the five digits. The host starts when everyone is in.</p>'+btn('exit','Got it','cta','check'));
   illustrations();
 }
-function adjustJoin(){
-  const viewport=window.visualViewport;
-  if(mode!=='join'||!viewport)return;
-  const form=$('main .sheet');
-  form.style.maxHeight=Math.max(120,viewport.height-32)+'px';
-  form.style.transform='translateY('+(viewport.offsetTop+(viewport.height-main.clientHeight)/2)+'px)';
-}
-window.visualViewport?.addEventListener('resize',adjustJoin);
-window.visualViewport?.addEventListener('scroll',adjustJoin);
+// The game has its own number pad. iPads don't always open theirs for a box the game picked.
+let digits='';
 function join(code=''){
-  mode='join';page('<h2>Join a room</h2><form><label for="code">Enter the five digits on the host’s screen</label>'+
-    '<input id="code" name="code" inputmode="numeric" type="text" pattern="[0-9]{5}" maxlength="5" autocomplete="off" placeholder="12345" required>'+
-    '<div class="error" role="alert"></div><button class="cta" type="submit">'+icon('join')+'Join room</button></form>'+back());
-  const field=$('#code');field.value=code;
-  field.oninput=()=>{field.value=field.value.replace(/\D/g,'').slice(0,5);$('.error').textContent=''};
-  $('form').onsubmit=e=>{e.preventDefault();field.blur();enter('join',field.value)};
-  field.focus();field.select();adjustJoin();
+  digits=code;mode='join';
+  page('<div class="joiner"><div><h2>Join a room</h2><p class="sub">Tap the five numbers on the host’s screen</p><div class="roomcode entry" role="status"></div><div class="error" role="alert"></div></div>'+
+    '<div class="pad">'+[1,2,3,4,5,6,7,8,9].map(n=>btn('digit',n,'white key')).join('')+
+      '<button type="button" class="white key" data-do="erase" aria-label="Delete last number">'+icon('back')+'</button>'+btn('digit',0,'white key')+
+      '<button type="button" class="mint key" data-do="enter" aria-label="Join room">'+icon('check')+'</button></div></div>'+back(),true);
+  showCode();
 }
+function showCode(){
+  const box=$('.entry');
+  box.setAttribute('aria-label',digits?'Code so far: '+digits.split('').join(' '):'No numbers yet');
+  box.innerHTML=[0,1,2,3,4].map(i=>'<span class="'+(i<digits.length?'':i===digits.length?'blank next':'blank')+'">'+(digits[i]??'')+'</span>').join('');
+  $('[data-do=enter]').disabled=digits.length<5;
+}
+function press(n){
+  // After a wrong code, the first number starts a new one.
+  if(digits.length>=5){if(!$('.error').textContent)return;digits=''}
+  digits+=n;$('.error').textContent='';showCode();
+}
+function erase(){digits=digits.slice(0,-1);$('.error').textContent='';showCode()}
+function submitCode(){if(digits.length===5)enter('join',digits)}
 function practice(){
   solo=true;easy=storage('easy')??false;offset=0;
   room={me:0,host:0,start:0,hits:{},active:[0],roster:[0]};
@@ -356,6 +361,9 @@ function onAction(e){
     case 'help':help();break;
     case 'make':enter('make');break;
     case 'join':join();break;
+    case 'digit':press(b.textContent);break;
+    case 'erase':erase();break;
+    case 'enter':submitCode();break;
     case 'solo':practice();break;
     case 'start':begin();break;
     case 'retry':restore();break;
@@ -373,6 +381,11 @@ function onAction(e){
 }
 document.addEventListener('click',onAction);
 document.addEventListener('keydown',e=>{
+  if(mode==='join'&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
+    if(/^[0-9]$/.test(e.key)){press(e.key);return}
+    if(e.key==='Backspace'){erase();return}
+    if(e.key==='Enter'&&digits.length===5&&!e.target.closest('[data-do=exit]')){e.preventDefault();submitCode();return}
+  }
   if(e.key==='Escape'){
     if(mode==='play')overlay.firstChild?resume():menu();
     else if(['help','settings','join'].includes(mode))home();
