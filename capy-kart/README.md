@@ -1,6 +1,6 @@
 # Capy Kart
 
-A capybara kart race made for iPad. Race on your own against computer racers, or race together from several iPads on the same WiFi. Win points, buy karts, paint them, upgrade them.
+A capybara kart race made for iPad. Race on your own against computer racers, or race together from several iPads, on the same WiFi or from different homes. Win points, buy karts, paint them, upgrade them.
 
 **Play:** https://jmstro.github.io/capy-kart/
 
@@ -14,12 +14,19 @@ A capybara kart race made for iPad. Race on your own against computer racers, or
 
 1. On one iPad tap Play Together, then Start a game.
 2. On the others tap Play Together. The game shows up by itself. Tap Join.
-3. If it does not show up, tap Type a code and enter the 4 numbers from the first iPad.
+3. On a different WiFi, or if it does not show up, tap Type a code and enter the 4 numbers from the first iPad.
 4. The first iPad picks the track, the speed and how many computer racers there are, then taps Start.
 
 Up to eight people can play. Everyone uses their own karts, paint and points. Fair race switches every upgrade off, so all karts are even. If someone's iPad drops out, a computer drives for them until they are back. If the first iPad leaves, the others finish the race against computer racers.
 
-The iPads need internet to find each other. After that they talk straight to each other over the WiFi. There is no chat. Only people who are on the same WiFi, or who have the code, can join.
+The iPads need internet to find each other. After that they talk straight to each other. There is no chat. Only people who are on the same WiFi, or who have the code, can join. iPads that have played together once also find each other on another WiFi.
+
+### From different homes
+
+- The little bars on each racer's card show how good the connection is. Tap a card to see more.
+- It is smoothest when the person with the best internet taps Start a game, because the race runs through that iPad.
+- If two homes cannot reach each other directly, a helper server passes the race along. If that does not work either, there is a slower backup route. The game picks the best one by itself, and moves over if a better one opens up during a race.
+- Every iPad needs the same version. Open the game once with internet on each iPad to get an update.
 
 ## What is in it
 
@@ -47,7 +54,7 @@ The game measures the iPad and picks a picture quality by itself. To choose one 
 
 Nothing, when playing solo. Names, points and karts stay on the iPad.
 
-Playing together uses free public meeting points so the iPads can find each other: the PeerJS server, and the EMQX, HiveMQ and Mosquitto message servers. Google and Cloudflare servers help the iPads learn their own address. The PeerJS server gets an ordinary connection request, which has network addresses in it but never a name. The notes left at the message servers are scrambled, and have no names in them either. Names, karts and the race itself go over a private, encrypted line between the iPads. If a WiFi network blocks devices from talking to each other, the race is passed along through a relay, still encrypted.
+Playing together uses free public meeting points so the iPads can find each other: the PeerJS server, and the EMQX, HiveMQ and Mosquitto message servers. Google and Cloudflare servers help the iPads learn their own address. The PeerJS server gets an ordinary connection request, which has network addresses in it but never a name. The notes left at the message servers are scrambled, and have no names in them either. Names, karts and the race itself go over a private, encrypted line between the iPads. When two networks cannot connect directly, the race is passed along by a free public helper server (turn.evan-brass.net), or as a last resort by the message servers. It stays encrypted the whole way, so they cannot read it. The helper server does see the internet addresses of the iPads.
 
 ## The files
 
