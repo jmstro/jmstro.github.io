@@ -1,6 +1,6 @@
 # Atlantis Risen
 
-A co-op puzzle adventure for iPad and iPhone. The lost city has risen out of the sea, and none of its gates will open for one explorer alone. Two to five people play together, each on their own device, on the same WiFi.
+A co-op puzzle adventure for iPad and iPhone. The lost city has risen out of the sea, and none of its gates will open for one explorer alone. Two to five people play together, each on their own device, on the same WiFi or from different homes.
 
 **Play:** https://jmstro.github.io/atlantis-risen/
 
@@ -15,13 +15,13 @@ A co-op puzzle adventure for iPad and iPhone. The lost city has risen out of the
 
 1. On one device tap Play together, then Lead an expedition.
 2. On the others tap Play together. The expedition shows up by itself. Tap Join.
-3. If it does not show up, tap Type a code and enter the 4 numbers from the first device.
+3. On a different WiFi, or if it does not show up, tap Type a code and enter the 4 numbers from the first device.
 4. The leader taps Start. Start stays grey until a second explorer has joined. Everyone arrives in the Harbor Square, and the whole team walks through a gate together to start a chapter.
 5. For a harder journey, the leader can switch on Challenge before tapping Start.
 
 The game will not run with one explorer. If everyone else drops out, it waits. Someone who drops out can come back with the same code and carries on where the team is. If the leader's device goes away, another explorer can carry on as leader.
 
-The devices need internet to find each other. After that they talk straight to each other over the WiFi. There is no chat. Only people on the same WiFi, or who have the code, can join.
+The devices need internet to find each other. After that they talk straight to each other. If two homes cannot reach each other directly, a helper server passes the game along. If that does not work either, there is a slower backup route. The game picks the best one by itself. It is smoothest when the person with the best internet leads the expedition. There is no chat. Only people on the same WiFi, or who have the code, can join.
 
 ## What is in it
 
@@ -56,7 +56,7 @@ The game measures the device and lowers the picture sharpness by itself when fra
 
 Names, explorers, the journal and progress stay on the device.
 
-Playing together uses the same free public meeting points as Capy Kart so the devices can find each other: the PeerJS server, and the EMQX, HiveMQ and Mosquitto message servers. Google and Cloudflare servers help the devices learn their own address. The notes left at the message servers are scrambled and carry no names. Names, explorers and the game itself go over a private, encrypted line between the devices. If a WiFi network blocks devices from talking to each other, the game is passed along through a relay, still encrypted.
+Playing together uses the same free public meeting points as Capy Kart so the devices can find each other: the PeerJS server, and the EMQX, HiveMQ and Mosquitto message servers. Google and Cloudflare servers help the devices learn their own address. The notes left at the message servers are scrambled and carry no names. Names, explorers and the game itself go over a private, encrypted line between the devices. When two networks cannot connect directly, the game is passed along by a free public helper server (turn.evan-brass.net), or as a last resort by the message servers. It stays encrypted the whole way, so they cannot read it. The helper server does see the internet addresses of the devices.
 
 ## The files
 
