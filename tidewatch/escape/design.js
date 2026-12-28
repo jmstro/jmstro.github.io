@@ -1,0 +1,11 @@
+import {portrait} from "./portraits.js"
+import {icon} from './icons.js'
+import {badges} from './world.js'
+export {icon}
+export const mark='<svg class="twMark" viewBox="0 0 470 91" fill="none" aria-hidden="true"><defs><linearGradient id="leaf" x1="0" y1="0" x2="0.5" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fffbd4"/><stop offset="1" stop-color="#dfa555"/></linearGradient></defs><g stroke="#edc57c" stroke-linecap="round"><path d="M13 51H172L180 47H192M278 47H290L298 51H457M65 55H172L180 59H189M281 59H290L298 55H405" stroke-width="1.1"/><path d="M183 39H151M290 39H320" opacity=".65"/><circle cx="235" cy="48" r="31" stroke-width="1.5"/><circle cx="235" cy="48" r="37" stroke-dasharray="1 4"/><path d="M200 41a36 36 0 0 1 27-28M243 13a36 36 0 0 1 27 28M270 55a36 36 0 0 1-27 28M227 83a36 36 0 0 1-27-28"/></g><g fill="url(#leaf)"><path d="M235 1L241 36L259 23L247 41L282 48L247 54L259 72L241 60L235 90L229 60L211 72L223 54L188 48L223 41L211 23L229 36Z"/><path d="M26 48l3 3-3 3-3-3zm418 0 3 3-3 3-3-3zM126 43l4 4-4 4-4-4zm218 0 4 4-4 4-4-4z"/></g><path d="M235 5v43l-7-6zM277 48h-42l6-7zM235 87V48l6 7zM193 48h42l-7 7z" fill="#a66a32"/><circle cx="235" cy="48" r="10.5" stroke="#f9db94" stroke-width="1.3" fill="#092c40"/><circle cx="235" cy="48" r="6" stroke="#ffdfa6" stroke-width="2" fill="#47dbd3"/></svg>'
+export const divider='<div class="twDivider"><i></i><i></i><i></i></div>'
+export const button=(k,label,ic='',cls='')=>'<button class="twBtn '+cls+'" data-cmd="'+k+'">'+(ic?icon(ic):'')+label+'</button>'
+export const orb=(k,label,ic)=>'<button data-cmd="'+k+'" class="orb" aria-label="'+label+'" title="'+label+'">'+icon(ic)+'</button>'
+export const minor=(k,label,ic)=>'<button data-cmd="'+k+'" class="twMinor">'+(ic?icon(ic):'')+label+'</button>'
+export const badge=(n,big=false)=>'<span class="twBadge'+(big?' twBig':'')+'" style="--badge:'+badges[n][2]+'">'+portrait(n)+'</span>'
+export const wrap=(title,content,options={})=>'<section class="twBox '+(options.cls||'')+'" role="dialog" aria-modal="true" aria-label="'+title+'"><header class="twHead">'+(options.tag?'<small>'+options.tag+'</small>':'')+'<h2>'+title+'</h2>'+(options.close===false?'':orb(options.close||'x','Close','X'))+'</header>'+content+'</section>'

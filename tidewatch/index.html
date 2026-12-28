@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidewatch • The Lost Lighthouse</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="A cooperative mystery adventure for one to four explorers. Search the lighthouse, solve its secrets and lead the ship home.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#071622">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tidewatch">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tidewatch • The Lost Lighthouse">
+<meta property="og:description" content="Search the lighthouse, solve its secrets and lead the ship home. A cooperative mystery for one to four explorers.">
+<meta property="og:url" content="https://jmstro.github.io/tidewatch/">
+<meta property="og:image" content="https://jmstro.github.io/tidewatch/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="escape/main.css">
+<link rel="preload" as="image" href="art/tide.webp">
+<link rel="preload" as="font" href="font/cinzel-latin-700-normal.woff2" type="font/woff2" crossorigin>
+<link rel="icon" href="favicon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<main id="game"><div id="scenery"></div><div id="ui"><div class="opening">Tidewatch</div></div><div id="modal"></div><div id="second"></div><div id="notice" role="status"></div></main>
+<script type="module" src="escape/game.js"></script>
+<script>
+if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))
+</script>
+</body>
+</html>
