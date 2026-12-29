@@ -9,6 +9,8 @@ export const saved=()=>{const v=get('room');return v?.ts>Date.now()-expire&&/^\d
 export const hasSolo=()=>get('solo')?.chapter>=0&&get('solo')?.chapter<ROOMS
 // The furthest room this device has seen. Every room up to it stays open on the map.
 export const reach=()=>Math.max(0,Math.min(ROOMS-1,get('reach')|0),Math.min(ROOMS-1,get('solo')?.chapter|0))
+// For grown-ups who want to look around: opening the page with #all at the end unlocks the map.
+if(typeof location!=='undefined'&&location.hash==='#all')put('reach',ROOMS-1)
 const reached=n=>{if(n>reach()&&n<ROOMS)put('reach',n)}
 export const soloRoom=()=>get('solo')?.chapter
 export class GameRoom{

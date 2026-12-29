@@ -10,7 +10,7 @@ A cooperative escape room for one to four explorers. Search each room, solve its
 2. On the others tap Join a room and type the five digits.
 3. Pick badges, then tap Begin adventure on the first device.
 
-The voyage is long, so play it a few rooms at a time. The Voyage map (on the title screen, in the lobby and in the menu) opens any room the device has reached. In a crew, the host picks. A room opened again gets new puzzles.
+The voyage is long, so play it a few rooms at a time. The Voyage map (on the title screen, in the lobby and in the menu) opens any room the device has reached. In a crew, the host picks. A room opened again gets new puzzles. To open every room at once on a device, visit https://jmstro.github.io/tidewatch/#all once.
 
 Turn the devices sideways for a wider view. The devices don't have to be on the same WiFi, but they do need internet. Solo play works offline after the first visit, once everything has been saved (about 35 MB, so leave it open for a few minutes the first time).
 
