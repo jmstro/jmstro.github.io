@@ -1,6 +1,6 @@
 # Tidewatch: The Lost Lighthouse
 
-A cooperative escape room for one to four explorers. Search the lighthouse, solve its puzzles and lead the ship home. Works on iPhone, iPad and computer.
+A cooperative escape room for one to four explorers. Search each room, solve its puzzles and relight every lamp on the coast. 23 rooms, 69 puzzles, six parts. Works on iPhone, iPad and computer.
 
 **Play:** https://jmstro.github.io/tidewatch/
 
@@ -10,7 +10,9 @@ A cooperative escape room for one to four explorers. Search the lighthouse, solv
 2. On the others tap Join a room and type the five digits.
 3. Pick badges, then tap Begin adventure on the first device.
 
-Turn the devices sideways for a wider view. The devices don't have to be on the same WiFi, but they do need internet. Solo play works offline after the first visit.
+The voyage is long, so play it a few rooms at a time. The Voyage map (on the title screen, in the lobby and in the menu) opens any room the device has reached. In a crew, the host picks. A room opened again gets new puzzles.
+
+Turn the devices sideways for a wider view. The devices don't have to be on the same WiFi, but they do need internet. Solo play works offline after the first visit, once everything has been saved (about 35 MB, so leave it open for a few minutes the first time).
 
 ## How rooms work here
 
@@ -22,8 +24,9 @@ Nothing, when playing solo. Playing together passes the room's progress through 
 
 ## The files
 
-- `escape/` holds the code: `game.js` is the game, `state.js` the rules, and each puzzle has its own file.
-- `art/`, `sound/` and `font/` hold the pictures, 3D models, music and lettering.
+- `escape/` holds the code: `game.js` is the game, `state.js` the rules, `world.js` the first three rooms and the story, `voyage.js` the map.
+- `escape/rooms/` has a file for each of rooms 4 to 23, and `escape/p/` their 60 puzzles. `escape/kit.js` holds what those puzzles share.
+- `art/`, `sound/` and `font/` hold the pictures, 3D models, music and lettering. Rooms 4 to 23 and their treasures were built in Blender.
 - `sw.js` saves the game on the device. Change `V` in it when a picture, sound or model changes.
 
 Licences for the fonts, icons and three.js are beside them in `font/` and `escape/`.

@@ -1,7 +1,8 @@
-import {canOpen,allSolved} from './state.js'
-import {GameRoom,saved,hasSolo} from './crew.js'
+import {canOpen,allSolved,ROOMS} from './state.js'
+import {GameRoom,saved,hasSolo,reach,soloRoom} from './crew.js'
 import {mix,scene,fx,unlock,tone} from './sound.js'
-import {badges,mysteries,rooms,calls,label,chapters} from './world.js'
+import {badges,mysteries,rooms,calls,label,chapters,acts,actOf} from './world.js'
+import {voyage} from './voyage.js'
 import {icon,orb,minor,button,badge,wrap,mark,divider} from './design.js'
 import {mountRelic} from './relic.js'
 import {air} from './air.js'
@@ -36,7 +37,7 @@ function close(){
  if(topper.firstChild){closeTop();return}
  const notify=!!active
  dispose()
- if(notify&&stage>=0&&stage<3)pushFocus('')
+ if(notify&&stage>=0&&stage<ROOMS)pushFocus('')
 }
 function sheet(title,html,cls='',tag='',keep=false){
  const holder=keep?topper:modal
@@ -47,7 +48,7 @@ function art(name){
  if(place===name)return
  place=name;wind?.();wind=null
  bg.innerHTML='<div class="back '+(name==='dawn'?'victory':'')+'"><img draggable="false" alt="" src="art/'+name+'.webp"></div>'
- wind=air(bg.querySelector('.back'),name)
+ wind=air(bg.querySelector('.back'),name,rooms.find(r=>r.key===name)?.air)
 }
 function home(){
  dispose();viewObs?.disconnect();viewObs=null;stage=-3;s=null;last=-1;room=null;lastCrew=null;cleanupFinish?.();cleanupFinish=null
@@ -56,7 +57,7 @@ function home(){
  const big=(code,txt,ic,type)=>'<button class="twBtn '+type+'" data-cmd="'+code+'"><i class="dot"></i>'+icon(ic)+txt+'<i class="dot"></i></button>'
  ui.innerHTML='<section class="twHome">'+mark+'<h1 data-copy="Tidewatch"><span>Tidewatch</span></h1><div class="sub">The Lost Lighthouse</div>'+divider+
  '<div class="twActions">'+big("create","Create a room","KeyRound","gold")+big("join","Join a room","UsersRound","")+'</div>'+
- minor("solo",hasSolo()?"Continue solo":"Play solo","Compass")+'</section>'+
+ '<div class="twSolo">'+minor("solo",hasSolo()?"Continue solo · "+rooms[soloRoom()].short:"Play solo","Compass")+(reach()>0?minor("map-solo","Voyage map","Map"):'')+'</div></section>'+
  '<div class="twTop">'+orb("mute",configs.music||configs.sounds?'Mute audio':'Enable audio',configs.music||configs.sounds?'Volume2':'VolumeX')+orb("settings","Settings","Settings")+'</div>'+
  '<div class="twCrewText">'+icon('Users')+'1–4 players</div><button class="twGuide" data-cmd="guide">'+icon('BookOpen')+'How to play</button>'+
  (cont?'<button class="twGuide twResume" data-cmd="rejoin">'+icon('RotateCcw')+'Rejoin '+cont.code+'</button>':'')
@@ -70,7 +71,8 @@ function guide(){
  sheet('How to play','<div class="twStack">'+item('KeyRound','Gather your crew','One player creates a room. Everyone else enters its five-digit code. Or explore on your own.')+
  item('Search','Search the scene','Tap a glowing spot to inspect it. Look for clues in other parts of the room. Drag the view on a phone.')+
  item('BookOpen','Share the work','Explore different objects together. Discoveries go into everyone’s journal. Use a hint if you get stuck.')+
- item('Sparkles','Restore the light','Solve three puzzles, turn the artifact and touch your crew seals. No time limit. No lives to lose.')+button('return','Ready to explore','Compass','gold')+'</div>','twGuideBox','',true)
+ item('Sparkles','Restore the light','Solve three puzzles, turn the artifact and touch your crew seals. No time limit. No lives to lose.')+
+ item('Map','Sail on','The voyage has '+ROOMS+' rooms. Stop whenever you like. The voyage map takes you back to any room you have reached.')+button('return','Ready to explore','Compass','gold')+'</div>','twGuideBox','',true)
 }
 function join(value='',err=''){
  sheet('Join a room','<form id="joinform" class="twStack"><label for="roomCode">Enter the five digits on the host’s screen.</label><input id="roomCode" class="twEntry" type="text" inputmode="numeric" pattern="[0-9]{5}" required maxlength="5" placeholder="00000" autocomplete="off"><div class="twError" id="joinError" role="alert"></div><button type="submit" class="twBtn gold">'+icon('KeyRound')+'Join the crew</button></form>')
@@ -84,11 +86,11 @@ function join(value='',err=''){
   }else connect('join',entry.value)}
  entry.focus()
 }
-async function connect(op,code=''){
+async function connect(op,code='',to=-1){
  dispose()
  const current=room=new GameRoom(old=>{if(room===current)update(old)},err=>{if(room===current)leave(false,err)},v=>{if(room===current)$('radio').hidden=!v})
  modal.innerHTML='<div class="twBox twWait"><span class="spin">'+icon("LoaderCircle")+'</span>Calling the lighthouse…'+minor('cancel','Cancel','X')+'</div>'
- try{await current.enter(op==='rejoin'?'join':op,code,op==='rejoin')}
+ try{await current.enter(op==='rejoin'?'join':op,code,op==='rejoin',to)}
  catch(e){
   if(room!==current)return
   const m=e.status?e.message:'Can’t reach the lighthouse. Check your connection and try again.'
@@ -110,7 +112,7 @@ function lobby(){
  const key=JSON.stringify([s.host,s.members])
  if(lastCrew===key)return
  lastCrew=key
- ui.innerHTML='<div class="twVeil">'+wrap('Gather your crew','<div class="twStack"><div>'+roomNumber()+'<div class="twFine" style="margin-top:6px">Share this code only with your crew.</div></div><div class="twBerths">'+seatRows()+'</div><div class="twRow">'+minor('identity','Choose badge','PawPrint')+(room.owner?button('start','Begin adventure','Compass','gold'):'<b>Waiting for host…</b>')+'</div></div>',{tag:'Tidewatch',cls:'twLobby',close:'leave'})+'</div>'
+ ui.innerHTML='<div class="twVeil">'+wrap('Gather your crew','<div class="twStack"><div>'+roomNumber()+'<div class="twFine" style="margin-top:6px">Share this code only with your crew.</div></div><div class="twBerths">'+seatRows()+'</div><div class="twRow">'+minor('identity','Choose badge','PawPrint')+(room.owner?button('start','Begin adventure','Compass','gold'):'<b>Waiting for host…</b>')+'</div>'+(room.owner&&reach()>0?minor('map-crew','Start from another room','Map'):'')+'</div>',{tag:'Tidewatch',cls:'twLobby',close:'leave'})+'</div>'
 }
 function selectBadge(){
  if(stage!==-1){crewSheet();return}
@@ -120,7 +122,14 @@ function crewSheet(){
  if(active)pushFocus('')
  sheet('Your crew','<div class="twStack">'+(room.solo?'<div class="twFine">Solo expedition</div>':roomNumber()+'<div class="twBerths" id="crewList">'+seatRows()+'</div>')+
  '<div class="twRow">'+button('guide','How to play','BookOpen','mini')+button('settings','Settings','Settings','mini')+'</div>'+
+ button('map-'+(room.owner?'crew':'look'),'Voyage map','Map','mini')+
  button('leave','Save & exit','LogOut','mini')+'</div>','twLobby')
+}
+function map(mode){
+ const top=!!modal.firstChild||stage===ROOMS
+ sheet('The Voyage',voyage(mode,stage>=0&&stage<ROOMS?stage:mode==='solo'?soloRoom():-1,mode==='look'?-1:reach(),reach()),'twVoyage',mode==='look'?'The host steers':'',top)
+ const box=top?topper:modal,here=box.querySelector('.twHereNow')||[...box.querySelectorAll('[data-open]')].pop()
+ here?.scrollIntoView({block:'center'})
 }
 function leaveSheet(){
  if(stage===-1){leave(true);return}
@@ -133,14 +142,14 @@ function status(k){
  return k==='r'?(s.relics[stage]?'done':allSolved(s)?'ready':'sleep'):k==='d'?(s.relics[stage]?'ready':'sleep'):k[0]==='p'?(s.locks[n]?'done':'find'):s.notes[n]?'done':'clue'
 }
 import {ending} from './ending.js'
-let viewObs
+let viewObs,told=-1
 const pushFocus=k=>{if(!room.solo)room.send('focus',-1,{at:k})}
 const patch=(el,html)=>{
  if(el&&el.twText!==html){el.innerHTML=html;el.twText=html}
 }
 function startRoom(){
  wind?.()
- place=ch().key;scene(place)
+ place=ch().key;scene(ch().mood||place)
  const targets=ch().spots.map(([k,x,y])=>'<button data-cmd="spot-'+k+'" id="point'+k+'" aria-label="'+label(s,k)+'" style="left:'+x+'%;top:'+y+'%" class="twPoint"><span class="twSpot"></span><span class="twTip">'+label(s,k)+'</span><span class="teamOn"></span></button>').join('')
  bg.innerHTML='<div id="vista"><div id="inside"><img alt="" draggable="false" src="art/'+place+'.webp">'+targets+'</div></div>'
  const v=$('vista'),inside=$('inside')
@@ -148,13 +157,15 @@ function startRoom(){
   const a=v.clientWidth,b=v.clientHeight
   const w=Math.round(Math.max(a,b*(a>b?1.54:1.777))),h=Math.round(Math.max(b,w/1.9))
   inside.style.width=w+'px';inside.style.height=h+'px'
-  if(stage===2)$('pointd').style.top=Math.min(.805*h,(h-b)/2+b-(b<550?94:120))+'px'
+  // Keep every spot clear of the bars along the top and bottom of the screen.
+  const low=(h-b)/2+b-(b<550?88:118),high=(h-b)/2+(b<550?62:78)
+  for(const [k,,y] of ch().spots)$('point'+k).style.top=Math.max(high,Math.min(y/100*h,low))+'px'
   v.scrollLeft=(w-a)/2;v.scrollTop=(h-b)/2
   ui.classList.toggle('wideview',w>a+40)
  }
  resize();viewObs=new ResizeObserver(resize);viewObs.observe(v)
  inside.classList.toggle('subtle',!configs.markers)
- wind=air(inside,place)
+ wind=air(inside,place,ch().air)
  const tool=(key,text,i)=>'<button class="twBarButton" data-cmd="'+key+'" aria-label="'+text+'">'+icon(i)+'<span>'+text+'</span></button>'
  ui.innerHTML='<button class="twSceneTitle" data-cmd="intro"><span>'+chapters[stage]+'</span>'+ch().title+'</button><div class="twControls">'+orb("guide","How to play","CircleHelp")+orb("settings","Settings","Settings")+'</div>'+
  '<button class="twTeam" id="team" data-cmd="crew" aria-label="Crew and menu"></button><button class="twTask" id="task" data-cmd="task"></button>'+
@@ -168,7 +179,13 @@ function startRoom(){
  if(progress()===0)intro()
 }
 function intro(){
- sheet(ch().title,'<img src="art/'+ch().item+'.webp" alt=""><p class="twText">'+ch().opening+'</p>'+button('explore','Start exploring','Compass','gold wide'),'twIntro','Chapter '+chapters[stage]+' of III')
+ const act=acts.find(a=>a.at===stage&&a.lead)
+ if(act&&told!==stage){
+  told=stage
+  sheet(act.lead,'<img class="twScene" src="art/'+act.img+'.webp" alt=""><p class="twText">'+act.text+'</p>'+button('intro','Sail on','Compass','gold wide'),'twIntro twAct','Part '+(acts.indexOf(act)+1)+' · '+act.name)
+  fx('win');return
+ }
+ sheet(ch().title,'<img src="art/'+ch().item+'.webp" alt=""><p class="twText">'+ch().opening+'</p>'+button('explore','Start exploring','Compass','gold wide'),'twIntro','Room '+(stage+1)+' of '+ROOMS)
 }
 function hud(){
  const icons={sleep:'Lock',clue:'BookOpen',find:'Search',done:'Check',ready:'Sparkles'}
@@ -184,7 +201,7 @@ function hud(){
  const teammates=[me(),...[0,1,2,3].filter(i=>i!==me()&&s.members[i])]
  patch($('team'),teammates.map(i=>badge(badgeAt(i)).replace('twBadge','twBadge'+(s.members[i]?.here?'':' away'))).join('')+'<span class="tcode">'+(room.solo?'Menu':room.code)+'</span>')
  const go=s.relics[stage],ready=allSolved(s)
- patch($('task'),'<span class="miniGems">'+s.locks.slice(stage*3,stage*3+3).map(x=>'<i class="'+(x?'lit':'')+'"></i>').join('')+'</span>'+(go?ch().exit:ready?'Turn '+(stage===1?'Pip':'the '+ch().target.toLowerCase()):ch().goal)+(ready?icon('ChevronRight'):''))
+ patch($('task'),'<span class="miniGems">'+s.locks.slice(stage*3,stage*3+3).map(x=>'<i class="'+(x?'lit':'')+'"></i>').join('')+'</span>'+(go?ch().exit:ready?'Turn '+artifactName():ch().goal)+(ready?icon('ChevronRight'):''))
  patch($('crewList'),seatRows())
  if($('journalList'))patch($('journalList'),journalRows())
  if($('seals'))seals()
@@ -203,7 +220,7 @@ function update(old){
   if(stage===-1){
    if(room.solo){room.send('start');return}
    art('tide');scene('home')
-  }else if(stage===3){
+  }else if(stage===ROOMS){
    scene('end');art('dawn');fx('win')
   }else{startRoom();fx(stage===0?'whoosh':'door')}
  }
@@ -213,10 +230,10 @@ function update(old){
   if(!changed&&old&&s.members.filter(Boolean).length>old.members.filter(Boolean).length)fx('spark')
   return
  }
- if(stage===3){
+ if(stage===ROOMS){
   if(changed||old?.host!==s.host){
    cleanupFinish?.()
-   cleanupFinish=ending(ui,s,me(),room.solo,()=>room.send('again'),()=>leave(true))
+   cleanupFinish=ending(ui,s,me(),room.solo,()=>room.send('again'),()=>leave(true),()=>map('crew'))
   }
   return
  }
@@ -252,7 +269,7 @@ function update(old){
 function journalRows(){
  return ch().spots.map(([k])=>{
   const n=+k.slice(1),m=mysteries[n],st=status(k),done=st==='done'
-  let ic=k==='r'?['Compass','Fish','Lamp'][stage]:k==='d'?'DoorOpen':k[0]==='p'?m[2]:m[6]
+  let ic=k==='r'?ch().relicIcon:k==='d'?'DoorOpen':k[0]==='p'?m[2]:m[6]
   let sub=k==='r'?(done?'Restored':allSolved(s)?'Turn and find the seal':progress()+' of 3 pieces'):
    k==='d'?(s.relics[stage]?'Light the crew seals':ch().goal+' first'):k[0]==='p'?(done?'Found '+m[4]:'Inspect puzzle'):(done?'Read the clue':'Look for a clue')
   let here=s.members.map((p,i)=>p?.here&&p.at===k&&i!==me()?mkName(i):'').filter(Boolean).join(', ')
@@ -264,10 +281,10 @@ function journal(){
  sheet('Crew journal','<div id="journalList" class="twEntries">'+journalRows()+'</div>','twTome',ch().title)
  fx('paper')
 }
-const artifactName=()=>stage===1?'Pip':'the '+ch().target.toLowerCase()
+const artifactName=()=>ch().relicName
 function reward(n){
  const m=mysteries[n],who=mkName(s.locks[n]-1)
- sheet('Puzzle solved!','<div class="twGet"><div class="twIcon">'+icon(['Cog','Navigation','Compass','Bolt','Music2','Key','Star','Orbit','Gem'][n])+'</div><p>'+who+' found '+m[4]+'!</p>'+
+ sheet('Puzzle solved!','<div class="twGet"><div class="twIcon">'+icon(m[7]||'Star')+'</div><p>'+who+' found '+m[4]+'!</p>'+
  (allSolved(s)?button("spot-r","Visit "+artifactName(),"Sparkles","gold"):button("x","Keep exploring","Compass","gold"))+
  (allSolved(s)?'':minor('journal','Open journal','BookOpen'))+'</div>','',progress()+' of 3 parts found')
  dlg='reward';active='p'+n
@@ -317,12 +334,12 @@ async function hint(n,level=1){
 }
 function artifact(){
  const current=stage,ready=allSolved(s),done=s.relics[current]
- const body=done?'<h3>'+['True north!','Pip is awake!','A light in the storm!'][stage]+'</h3><p class="twText">'+ch().end+'</p>'+button('spot-d','Go to '+ch().exit.toLowerCase(),'ArrowRight','gold'):
+ const body=done?'<h3>'+ch().cheer+'</h3><p class="twText">'+ch().end+'</p>'+button('spot-d','Go to '+ch().exit.toLowerCase(),'ArrowRight','gold'):
  ready?'<h3>Find the hidden star</h3><p class="twText">Turn '+artifactName()+' until the star faces you. Drag sideways or tap the arrows.</p>':
  '<h3 id="lockedArtifact">'+progress()+' of 3 parts</h3><p class="twText">Inspect the glowing spots around the room to find the missing parts.</p>'+button('journal','See journal','BookOpen')
  sheet(ch().target,'<div class="twRelicGrid"><div class="twViewer" id="relicBox">'+(ready&&!done?'':'<img alt="" src="art/'+ch().item+'.webp">')+'</div><div class="twInfo">'+body+'</div></div>','twShelf',done?'Restored':ready?'All parts found':'Missing parts')
  selected('r')
- if(ready&&!done)cleanup=mountRelic($('relicBox'),stage,s.seed,()=>room.send('relic',current))
+ if(ready&&!done)cleanup=mountRelic($('relicBox'),ch(),stage,s.seed,()=>room.send('relic',current))
 }
 function seals(){
  if(!$('seals'))return
@@ -333,11 +350,11 @@ function seals(){
  const waiting=mine&&!ready
  patch($('sealText'),waiting?'Waiting for the crew. You can go ahead in '+secs+'s.':ready?'The way is open!':room.solo?'Light your seal to unlock the mechanism.':'Everyone can light a seal on their own screen.')
  patch($('sealAct'),(mine?'':button('light','Light my seal','Sparkles','wide gold'))+
-  (ready?button('advance',['Open the wheel door','Ride the lift','Light the beacon'][num],num===2?'Sun':'DoorOpen','wide gold'):waiting?minor('x','Keep exploring','Compass'):''))
+  (ready?button('advance',ch().exitVerb,ch().exitIcon||'DoorOpen','wide gold'):waiting?minor('x','Keep exploring','Compass'):''))
 }
 function door(){
  if(!s.relics[stage]){
-  sheet(ch().exit,'<div class="twGet"><div class="twIcon">'+icon('Lock')+'</div><p>'+ch().goal+' first.</p>'+button('spot-r','Inspect '+artifactName(),['Compass','Fish','Lamp'][stage],'gold')+'</div>','','Locked')
+  sheet(ch().exit,'<div class="twGet"><div class="twIcon">'+icon('Lock')+'</div><p>'+ch().goal+' first.</p>'+button('spot-r','Inspect '+artifactName(),ch().relicIcon,'gold')+'</div>','','Locked')
   selected('d')
   return
  }
@@ -368,6 +385,12 @@ function commands(cmd){
  case 'another':connect('join',key);break
  case 'rejoin':if(saved())connect('rejoin',saved().code);else join();break
  case 'solo':connect('solo');break
+ case 'map':map(key);break
+ case 'sail':{
+  const to=Number(option)
+  if(key==='solo')connect('solo','',to)
+  else{close();closeTop();room.send('travel',to)}
+  break}
  case 'settings':settings();break
  case 'guide':guide();break
  case 'mute':configs.sounds=configs.music=!(configs.music||configs.sounds);listen();audioIcon();break

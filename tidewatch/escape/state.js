@@ -1,8 +1,20 @@
 // State transitions shared by solo play and the hosted game. IDs are stable
 // seats, with room-wide finds recorded only once even on simultaneous taps.
+export const ROOMS=23, PUZZLES=ROOMS*3
+const blank=(n,a)=>Array.from({length:n},(_,i)=>a?.[i]||0)
+// Saves from the first edition had three rooms. Their finds carry over.
+export function upgrade(s){
+ if(!s||!Array.isArray(s.locks))return s
+ for(const k of ['locks','notes','hints'])s[k]=blank(PUZZLES,s[k])
+ for(const k of ['relics','lights'])s[k]=blank(ROOMS,s[k])
+ s.from=s.from||0
+ if(s.chapter<ROOMS)s.ended=0
+ return s
+}
+const reseed=n=>(n*229+1763)%999999+1
 export function fresh(seed,token,now=Date.now()){
- return {seed,chapter:-1,started:0,ended:0,stageAt:now,host:0,members:[{key:token,seen:now,at:'',badge:0},null,null,null],
-  locks:Array(9).fill(0),notes:Array(9).fill(0),hints:Array(9).fill(0),relics:[0,0,0],lights:[0,0,0],ping:null,events:[],serial:0}
+ return {seed,chapter:-1,from:0,started:0,ended:0,stageAt:now,litAt:0,host:0,members:[{key:token,seen:now,at:'',badge:0},null,null,null],
+  locks:blank(PUZZLES),notes:blank(PUZZLES),hints:blank(PUZZLES),relics:blank(ROOMS),lights:blank(ROOMS),ping:null,events:[],serial:0}
 }
 export function record(s,type,id,n,now){
  s.events.push({seq:++s.serial,type,id,n,when:now})
@@ -15,7 +27,7 @@ export function available(s){
  return s.members.map((m,i)=>m&&(m.here??true)?i:-1).filter(i=>i>=0)
 }
 export function allSolved(s){
- return s.chapter>=0&&s.chapter<3&&s.locks.slice(s.chapter*3,s.chapter*3+3).every(Boolean)
+ return s.chapter>=0&&s.chapter<ROOMS&&s.locks.slice(s.chapter*3,s.chapter*3+3).every(Boolean)
 }
 export function canOpen(s,now){
  const ch=s.chapter
@@ -23,7 +35,7 @@ export function canOpen(s,now){
  return s.members.every((m,i)=>!m||m.here===false||now-m.seen>32000||!!(s.lights[ch]&(1<<i)))||now-s.litAt>14000
 }
 export function transition(s,id,action,now=Date.now()){
- const {type,n}=action,me=s.members[id],ch=s.chapter,active=ch>=0&&ch<3
+ const {type,n}=action,me=s.members[id],ch=s.chapter,active=ch>=0&&ch<ROOMS
  if(!me)return false
  const num=Number.isInteger(n)?n:-1
  const here=num>=ch*3&&num<ch*3+3
@@ -31,8 +43,8 @@ export function transition(s,id,action,now=Date.now()){
  const stage=(i)=>{
   s.chapter=i;s.stageAt=now;s.ping=null;s.litAt=0
   for(const m of s.members)if(m)m.at=''
-  if(i===0)s.started=now
-  if(i===3)s.ended=now
+  if(!s.started)s.started=now
+  if(i===ROOMS)s.ended=now
  }
  switch(type){
  case 'leave':
@@ -44,9 +56,20 @@ export function transition(s,id,action,now=Date.now()){
   me.badge=num;break
  case 'start':
   if(!host||ch!==-1)return false
-  stage(0);break
+  s.from=0;stage(0);break
+ case 'travel':
+  // The host picks a room on the voyage map. A room played again gets new puzzles.
+  if(!host||num<0||num>=ROOMS)return false
+  if(ch!==-1){
+   s.seed=reseed(s.seed);s.ended=0
+   if(ch===ROOMS)s.started=0
+   for(const k of ['locks','notes','hints'])s[k].fill(0,num*3)
+   for(const k of ['relics','lights'])s[k].fill(0,num)
+  }
+  s.from=ch===-1||ch===ROOMS?num:Math.min(s.from||0,num)
+  stage(num);break
  case 'focus':
-  if(!active||action.ch!==ch||!(/^(?:[pc][0-8]|r|d|)$/).test(String(action.at??'')))return false
+  if(!active||action.ch!==ch||!(/^(?:[pc]\d{1,2}|r|d|)$/).test(String(action.at??'')))return false
   me.at=String(action.at||'');return true
  case 'ping':
   if(!active||action.ch!==ch||num<0||num>7)return false
@@ -71,10 +94,10 @@ export function transition(s,id,action,now=Date.now()){
   if(num!==ch||!canOpen(s,now))return false
   stage(ch+1);break
  case 'again':{
-  if(ch!==3||!host)return false
+  if(ch!==ROOMS||!host)return false
   const party=s.members
   const saved=s.serial
-  Object.assign(s,fresh((s.seed*229+1763)%999999+1,'',now),{host:id,members:party,serial:saved})
+  Object.assign(s,fresh(reseed(s.seed),'',now),{host:id,members:party,serial:saved})
   stage(-1);break}
  default:return false
  }

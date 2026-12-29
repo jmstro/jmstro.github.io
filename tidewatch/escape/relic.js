@@ -2,8 +2,9 @@
 // Blender viewer and its low-power alternative use this same angular model.
 const pi = Math.PI, step = pi/6
 const wrap = x => Math.atan2(Math.sin(x),Math.cos(x))
-const items = ['compass','fish','beacon']
-const labels = ['compass','clockwork fish','lighthouse lens']
+// The first three treasures have views of their own. Every other one shares the standard frame.
+const own={compass:['compass',2.62,.268,-.09,27,5],fish:['clockwork fish',2.91,.33,.16,29,5],beacon:['lighthouse lens',3.87,.26,.025,21,1.5]}
+const specs=r=>{const o=own[r.item];return o?{item:r.item,label:o[0],half:o[1],lift:o[2],tip:o[3],sx:o[4],sy:o[5],i:Object.keys(own).indexOf(r.item)}:{item:r.item,label:r.relicLabel||r.target.toLowerCase(),half:r.half||2.7,lift:r.lift||0,tip:.04,sx:24,sy:3,i:-1}}
 
 const css = `
 .twRelic{position:relative;width:100%;height:100%;aspect-ratio:1;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline:none;background:radial-gradient(closest-side,#14958b52,#0b5d7725 74%,transparent)}
@@ -29,16 +30,16 @@ const css = `
 @media(prefers-reduced-motion:reduce){.twRelic.twFound .twLamp,.twRelic.twFound .twSeal svg{animation:none}}
 `
 
-function markup(i){
- const button = (side,right)=>`<button type="button" class="twTurn ${right?'twRight':''}" aria-label="Turn ${labels[i]} ${side}"><svg viewBox="0 0 28 28" fill="none" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"><path d="M18 4L8 14l10 10" transform="rotate(${right?180:0} 14 14)"/></svg></button>`
+function markup(it){
+ const button = (side,right)=>`<button type="button" class="twTurn ${right?'twRight':''}" aria-label="Turn ${it.label} ${side}"><svg viewBox="0 0 28 28" fill="none" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"><path d="M18 4L8 14l10 10" transform="rotate(${right?180:0} 14 14)"/></svg></button>`
  return `<style>${css}</style>
- <div role="group" class="twRelic" tabindex="0" aria-label="Turn the ${labels[i]} to find the star. Drag sideways or press the arrow keys.">
+ <div role="group" class="twRelic" tabindex="0" aria-label="Turn the ${it.label} to find the star. Drag sideways or press the arrow keys.">
  <svg class="twOrb" viewBox="-50 -50 100 100" fill="none" aria-hidden="true">
  <g stroke="#e6bd7a" stroke-width=".25"><circle r="49.1" opacity=".4"/><circle r="45.5" opacity=".26"/>
  <circle r="47" stroke-width="1.1" stroke-dasharray=".3 2.161" opacity=".47"/>
  <circle r="47" stroke-width="2.65" stroke-dasharray=".35 11.955"/>
  </g><g fill="#ffdf9b">${[0,90,180,270].map(n=>`<path d="M0-49.8l1.4 2.4L0-44l-1.4-3.4Z" transform="rotate(${n})"/>`).join('')}</g></svg>
- <img draggable="false" src="art/${items[i]}.webp" alt="" />
+ <img draggable="false" src="art/${it.item}.webp" alt="" />
  <canvas hidden aria-hidden="true"></canvas><div class="twLamp"></div>
  <div class="twSeal"><svg viewBox="-50 -50 100 100" aria-hidden="true">
  <circle r="39" fill="#043849" stroke="#ffde8e" stroke-width="2"/>
@@ -54,8 +55,9 @@ function materials(scene){
  return ()=>used.forEach(o=>o.dispose())
 }
 
-async function modelView(canvas,i,signal){
- const [T,buf]=await Promise.all([import('./three.js'),fetch('art/'+items[i]+'.glb',{signal}).then(r=>{if(!r.ok)throw Error('Missing model');return r.arrayBuffer()})])
+async function modelView(canvas,it,signal){
+ const i=it.i
+ const [T,buf]=await Promise.all([import('./three.js'),fetch('art/'+it.item+'.glb',{signal}).then(r=>{if(!r.ok)throw Error('Missing model');return r.arrayBuffer()})])
  if(signal.aborted)return
  const model=(await new T.GLTFLoader().parseAsync(buf,'')).scene
  const release=materials(model)
@@ -79,7 +81,7 @@ async function modelView(canvas,i,signal){
     scene.environment=env.texture;scene.environmentIntensity=.8
    }finally{room.dispose();cube.dispose();gen.dispose()}
   }
-  const half=[2.62,2.91,3.87][i],cam=new T.OrthographicCamera(-half,half,half,-half,.1,26)
+  const half=it.half,cam=new T.OrthographicCamera(-half,half,half,-half,.1,26)
   cam.position.z=12
   scene.add(new T.HemisphereLight(0xfff6ec,0x73583e,env?1.04:1.97))
   const light=(color,power,x,y,z)=>{
@@ -88,17 +90,20 @@ async function modelView(canvas,i,signal){
   light(0xffe1ad,2.2,-3,6,5);light(0xbdf9ff,1.25,4,1,3);light(0x6af1ff,2.4,1,3,-5)
   const glow=light(0x79ffe5,.25,-2,-2,4)
   const pivot=new T.Group()
-  model.position.y=-[.268,.33,.26][i]
+  model.position.y=-it.lift
   pivot.add(model);scene.add(pivot)
   const get=name=>model.getObjectByName(name)
   const key=get('PipKey'),tail=get('PipTail'),orb=get('Heart'),ecliptic=get('Ecliptic'),meridian=get('Meridian')
+  const spin=[],sway=[]
+  if(i<0)model.traverse(o=>{if(/^Spin/.test(o.name))spin.push([o,o.quaternion.clone()]);if(/^Sway/.test(o.name))sway.push([o,o.quaternion.clone()])})
+  const axis=new T.Vector3(0,0,1),up=new T.Vector3(0,1,0),turned=new T.Quaternion()
   let size=0
   return {dispose,draw(a,tilt,t,shine,width){
     if(gl.isContextLost())throw Error('Renderer lost')
     const next=Math.max(160,Math.min(720,Math.round(width*Math.min(devicePixelRatio,2))))
     if(size!==next){renderer.setSize(next,next,false);size=next}
     pivot.rotation.order='XYZ'
-    pivot.rotation.set([-.09,.16,.025][i]+tilt,a+(i===1?.51:0),0)
+    pivot.rotation.set(it.tip+tilt,a+(i===1?.51:0),0)
     pivot.position.y=half*.015*Math.sin(t*2.1)
     glow.intensity=.24+shine*1.35
     if(key)key.rotation.y=t*.85
@@ -106,16 +111,19 @@ async function modelView(canvas,i,signal){
     if(orb)orb.rotation.y=t*.82
     if(ecliptic)ecliptic.rotation.y=t*.29
     if(meridian)meridian.rotation.y=.23*Math.sin(t)
+    // Spin... turns about its own upright axis, SpinFace... like a wheel facing you.
+    for(const [o,q] of spin)o.quaternion.copy(q).multiply(turned.setFromAxisAngle(/^SpinFace/.test(o.name)?axis:up,t*.6))
+    for(const [o,q] of sway)o.quaternion.copy(q).multiply(turned.setFromAxisAngle(axis,.14*Math.sin(t*1.7)))
     renderer.render(scene,cam)
   }}
  }catch(e){dispose();return}
 }
 
-export function mountRelic(root,index,seed,onAligned){
- const i=Number(index), goal=step*(5+((seed+i*17)%3))
+export function mountRelic(root,room,index,seed,onAligned){
+ const i=Number(index),it=specs(room),goal=step*(5+((seed+i*17)%3))
  const controller=new AbortController(),{signal}=controller
  const reduced=window.matchMedia?.('(prefers-reduced-motion:reduce)').matches
- root.innerHTML=markup(i)
+ root.innerHTML=markup(it)
  const el=root.querySelector('.twRelic'),image=el.querySelector('img'),canvas=el.querySelector('canvas'),seal=el.querySelector('.twSeal')
  let view,raf,grab=null,target=0,angle=0,speed=0,tilt=0,lean=0,found=false,slow=0,last=0,lastDraw=0,live=true
  const buttons=el.querySelectorAll('button')
@@ -169,7 +177,7 @@ export function mountRelic(root,index,seed,onAligned){
   const d=wrap(angle-goal),shine=Math.max(0,Math.cos(d))
   if(!found&&Math.abs(d)<.225)reveal()
   if(found&&Math.abs(d)<.002)angle=target
-  const x=50+[27,29,21][i]*Math.sin(d),y=50+(i===2?1.5:5)-tilt*20
+  const x=50+it.sx*Math.sin(d),y=50+it.sy-tilt*20
   seal.style.left=x+'%';seal.style.top=y+'%'
   seal.style.opacity=String(Math.min(1,shine*1.6))
   seal.style.transform='translate(-50%,-50%) scale('+Math.max(.05,shine)+','+(1+.04*Math.sin(t*4))+')'
@@ -188,7 +196,7 @@ export function mountRelic(root,index,seed,onAligned){
    }catch{fallback()}
   }
  }
- modelView(canvas,i,signal).then(v=>{if(!live)v?.dispose();else view=v}).catch(()=>{})
+ modelView(canvas,it,signal).then(v=>{if(!live)v?.dispose();else view=v}).catch(()=>{})
  raf=requestAnimationFrame(animate)
  return ()=>{
   live=false;controller.abort();cancelAnimationFrame(raf)

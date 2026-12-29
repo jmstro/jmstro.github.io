@@ -74,7 +74,7 @@ const art=name=>new Promise(resolve=>{
 
 // Render the souvenir locally. No game code, device ID or personal details are
 // included in the image. The recipient is identified by their animal badge.
-async function postcard(name,crew,clock,date){
+async function postcard(name,crew,clock,date,tally){
  const [sky,compass,fish,lens]=await Promise.all(['dawn','compass','fish','beacon'].map(art))
  await document.fonts?.ready
  const paper=document.createElement('canvas')
@@ -117,7 +117,7 @@ async function postcard(name,crew,clock,date){
  line(306,651,557,651);star(600,651,18,aqua);line(643,651,894,651)
  print('K E E P E R   O F   T H E   L I G H T',740,31,aqua)
  print(name,877,135,color('#fff4be','#f4bd69',779,885),'Lora')
- print('You lit the beacon and guided the ship home.',946,40,ivory,'Lora')
+ print('You lit every light and guided the ships home.',946,40,ivory,'Lora')
  for(const [i,obj] of [compass,fish,lens].entries()){
   const x=600+(i-1)*232,y=1096
   const glow=c.createRadialGradient(x,y,8,x,y,117)
@@ -129,7 +129,7 @@ async function postcard(name,crew,clock,date){
    c.drawImage(obj,x-w/2,y-h/2,w,h)
   }else star(x,y,55,aqua)
  }
- print('3 rooms   •   9 puzzles   •   '+clock,1270,40,ivory)
+ print(tally+'   •   '+clock,1270,40,ivory)
  line(206,1314,994,1314,'#a07747')
  print(crew.join('   ·   '),1377,40,aqua,'Lora')
  print(date,1430,29,gold)
@@ -146,7 +146,8 @@ async function postcard(name,crew,clock,date){
  },'image/png'))
 }
 
-export function ending(root,s,meId,solo,onAgain,onExit){
+export function ending(root,s,meId,solo,onAgain,onExit,onMap){
+ const count=s.chapter-(s.from||0),tally=count+' room'+(count===1?'':'s'),riddles=count*3+' puzzles'
  const host=solo||meId===s.host
  const crew=s.members.filter(Boolean).map(m=>m.badge)
  const names=crew.map(n=>badges[n][0])
@@ -157,13 +158,13 @@ export function ending(root,s,meId,solo,onAgain,onExit){
  wrap.className='twDawn'
  wrap.innerHTML=`<style>${style}</style>
   <button class="orb" aria-label="Back to title" title="Back to title" data-harbor="exit">${icon('Home')}</button>
-  <div class="twDawnHead">${mark}<h1>Ship saved!</h1><p>Your light led the ship safely home.</p></div>
+  <div class="twDawnHead">${mark}<h1>Every light is lit!</h1><p>From the deep sea to the clouds, the whole coast shines again. Welcome home, keepers.</p></div>
   <div class="twDawnFoot">
    <div class="twDawnCrew">${crew.map((n,i)=>'<div style="--seat:'+i+'">'+badge(n,true)+names[i]+'</div>').join('')}</div>
-   <p>3 rooms &nbsp;·&nbsp; 9 puzzles &nbsp;·&nbsp; ${clock}</p>
+   <p>${tally} &nbsp;·&nbsp; ${riddles} &nbsp;·&nbsp; ${clock}</p>
    <div class="twDawnActions">
     <button class="twBtn gold" data-harbor="card">${icon('Gem')} My keepsake</button>
-    ${host?'<button class="twBtn" data-harbor="again">'+icon('RotateCcw')+' Play again</button>':''}
+    ${host?'<button class="twBtn" data-harbor="again">'+icon('RotateCcw')+' Play again</button><button class="twBtn" data-harbor="map">'+icon('Map')+' Voyage map</button>':''}
    </div>
   </div>`
  root.replaceChildren(wrap)
@@ -194,7 +195,7 @@ export function ending(root,s,meId,solo,onAgain,onExit){
   if(url||loading)return
   loading=true
   try{
-   url=await postcard(mine,names,clock,date)
+   url=await postcard(mine,names,clock,date,tally+'   •   '+riddles)
    if(dead){URL.revokeObjectURL(url);return}
    image.src=save.href=url
    image.hidden=false;msg.hidden=true
@@ -209,6 +210,7 @@ export function ending(root,s,meId,solo,onAgain,onExit){
   if(action==='card')show()
   if(action==='again')onAgain()
   if(action==='exit')onExit()
+  if(action==='map')onMap()
  }
  return ()=>{
   dead=true

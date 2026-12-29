@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Tidewatch • The Lost Lighthouse</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="description" content="A cooperative mystery adventure for one to four explorers. Search the lighthouse, solve its secrets and lead the ship home.">
+<meta name="description" content="A cooperative mystery adventure for one to four explorers. 23 rooms from a storm-lit lighthouse to the deep sea, the frozen north and the clouds.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#071622">
 <meta name="color-scheme" content="dark">
@@ -30,7 +30,7 @@
 <main id="game"><div id="scenery"></div><div id="ui"><div class="opening">Tidewatch</div></div><div id="modal"></div><div id="second"></div><div id="notice" role="status"></div></main>
 <script type="module" src="escape/game.js"></script>
 <script>
-if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))
+if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active?.postMessage('fill'),5000)).catch(()=>{}))
 </script>
 </body>
 </html>

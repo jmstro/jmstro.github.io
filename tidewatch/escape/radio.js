@@ -3,7 +3,7 @@
 // edition ran on its server, and tells the others what changed. If the keeper goes
 // quiet, the next device takes over from its own copy. Notes travel through free
 // public MQTT relays, several at once, scrambled with a key made from the room code.
-import {fresh,transition,view,record} from './state.js'
+import {fresh,transition,view,record,ROOMS,PUZZLES} from './state.js'
 const net=(typeof window!=='undefined'&&window.TW_NET)||{}
 const relays=net.brokers||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt']
 const TTL=24*3600*1000
@@ -103,27 +103,27 @@ class Relay{
    not look exactly like a room is thrown away before it can reach the screen. */
 const whole=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b
 const time=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0
-const kinds=['join','leave','profile','start','ping','note','solve','relic','light','advance','again']
+const kinds=['join','leave','profile','start','travel','ping','note','solve','relic','light','advance','again']
 export function clean(r,shift=0){
  const at=v=>v?v+shift:0
  const list=(a,n,m)=>{if(!Array.isArray(a)||a.length!==n||!a.every(v=>whole(v,0,m)))throw 0;return a.slice()}
  try{
-  if(!whole(r.seed,1,1e6)||!whole(r.chapter,-1,3)||!whole(r.host,0,3)||!whole(r.serial,0,1e7))return null
+  if(!whole(r.seed,1,1e6)||!whole(r.chapter,-1,ROOMS)||!whole(r.from||0,0,ROOMS-1)||!whole(r.host,0,3)||!whole(r.serial,0,1e7))return null
   if(![r.started,r.ended,r.stageAt,r.litAt||0].every(time)||r.members.length!==4||!Array.isArray(r.events)||r.events.length>10)return null
   const members=r.members.map(m=>{
    if(!m)return null
-   if(!/^[0-9a-f]{32}$/.test(m.key)||!time(m.seen)||!whole(m.badge,0,7)||typeof m.at!=='string'||!/^(?:[pc][0-8]|r|d|)$/.test(m.at))throw 0
+   if(!/^[0-9a-f]{32}$/.test(m.key)||!time(m.seen)||!whole(m.badge,0,7)||typeof m.at!=='string'||!/^(?:[pc]\d{1,2}|r|d|)$/.test(m.at))throw 0
    return {key:m.key,seen:at(m.seen),at:m.at,badge:m.badge}
   })
   if(!members.some(Boolean))return null
   const events=r.events.map(e=>{
-   if(!whole(e.seq,0,1e7)||!kinds.includes(e.type)||!whole(e.id,0,3)||!whole(e.n,-1,8)||!time(e.when)||(['note','solve'].includes(e.type)&&e.n<0)||(e.type==='ping'&&!whole(e.n,0,7)))throw 0
+   if(!whole(e.seq,0,1e7)||!kinds.includes(e.type)||!whole(e.id,0,3)||!whole(e.n,-1,PUZZLES-1)||!time(e.when)||(['note','solve'].includes(e.type)&&e.n<0)||(e.type==='ping'&&!whole(e.n,0,7)))throw 0
    return {seq:e.seq,type:e.type,id:e.id,n:e.n,when:at(e.when)}
   })
   const p=r.ping
   if(p&&(!whole(p.id,0,3)||!whole(p.n,0,7)||!time(p.when)))return null
-  return {seed:r.seed,chapter:r.chapter,started:at(r.started),ended:at(r.ended),stageAt:at(r.stageAt),litAt:at(r.litAt),host:r.host,members,
-   locks:list(r.locks,9,4),notes:list(r.notes,9,4),hints:list(r.hints,9,3),relics:list(r.relics,3,4),lights:list(r.lights,3,15),
+  return {seed:r.seed,chapter:r.chapter,from:r.from||0,started:at(r.started),ended:at(r.ended),stageAt:at(r.stageAt),litAt:at(r.litAt),host:r.host,members,
+   locks:list(r.locks,PUZZLES,4),notes:list(r.notes,PUZZLES,4),hints:list(r.hints,PUZZLES,3),relics:list(r.relics,ROOMS,4),lights:list(r.lights,ROOMS,15),
    ping:p?{id:p.id,n:p.n,when:at(p.when)}:null,events,serial:r.serial}
  }catch{return null}
 }
@@ -150,7 +150,7 @@ export function merge(a,b,now){
  return JSON.stringify(a)!==before
 }
 
-const KEEP='tw-v1.crew'
+const KEEP='tw-v2.crew'
 const stored=code=>{
  try{
   const v=JSON.parse(localStorage.getItem(KEEP)),raw=v?.code===code&&Date.now()-v.ts<TTL?clean(v.raw):null
@@ -165,11 +165,11 @@ export class Radio{
  /* --- the air --- */
  async tune(code){
   this.hush();this.code=code
-  const base=await crypto.subtle.importKey('raw',enc.encode('tidewatch-1.'+code),'PBKDF2',false,['deriveBits'])
+  const base=await crypto.subtle.importKey('raw',enc.encode('tidewatch-2.'+code),'PBKDF2',false,['deriveBits'])
   const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('lost-lighthouse'),iterations:60000},base,384))
   this.key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt'])
   if(this.dead)throw oops(away)
-  const topic='tidewatch/1/'+Array.from(bits.slice(32),v=>v.toString(16).padStart(2,'0')).join('')
+  const topic='tidewatch/2/'+Array.from(bits.slice(32),v=>v.toString(16).padStart(2,'0')).join('')
   this.memo=null;this.traffic=0;this.live=0;this.echo=0;this.start=Date.now()
   const up=new Promise(done=>{this.first=done})
   this.lines=relays.map(u=>new Relay(u,topic,(b,kept)=>this.hear(b,kept),()=>{this.first();if(this.keeping&&!this.hold)this.tell();if(typeof location!=='undefined'&&location.hash==='#net')document.title='Relays '+this.links+'/'+relays.length}))
@@ -291,7 +291,7 @@ export class Radio{
    let badge=0
    while(s.members.some(m=>m?.badge===badge))badge++
    s.members[id]={key:token,badge,seen:now,at:''}
-   if(s.chapter>=0&&s.chapter<3)s.lights[s.chapter]&=~(1<<id)
+   if(s.chapter>=0&&s.chapter<ROOMS)s.lights[s.chapter]&=~(1<<id)
    changed=true;record(s,'join',id,-1,now)
   }
   if(!s.members[s.host]||now-s.members[s.host].seen>42000){s.host=id;changed=true}

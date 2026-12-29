@@ -2,10 +2,14 @@
    The water and score loops use different lengths and room acoustics. */
 let ctx, musicBus, ambience, sfx, scoreLP, seaLP, duck, noise, sleeping=false
 let music=true, effects=true, place='home'
+// Each part of the voyage has its own score.
+const scores={cave:'voyage',ship:'voyage',island:'island',deep:'deep',ice:'ice',sky:'sky'}
+const songs=new Set(['watch',...Object.values(scores)])
+const song=()=>scores[place]||'watch'
 const beds={}, loads=new Set(), recent=new Map()
 const rooms={
   // score gain, waves gain, score lowpass, wave lowpass
-  home:[.5,.41,14500,9200], study:[.3,.23,9000,1350],
+  home:[.5,.41,14500,9200], cave:[.3,.5,6500,2600], ship:[.36,.46,10500,3600], island:[.44,.3,13000,6000], deep:[.36,.34,5200,900], ice:[.4,.2,12500,8000], sky:[.46,.2,15000,9500], study:[.3,.23,9000,1350],
   works:[.27,.35,7400,2850], crown:[.4,.36,14500,7100], end:[.61,.43,16200,10000]
 }
 function gain(out,value=1){
@@ -29,6 +33,7 @@ async function load(k){
   if(!res.ok)return
   const b=await ctx.decodeAudioData(await res.arrayBuffer())
   if(k==='latch'){beds[k]=b;return}
+  if(songs.has(k)&&k!==song())return
   // A cosine splice in decoded audio removes encoder padding on iOS.
   const fade=Math.round(b.sampleRate*(k==='ocean'?1.85:1.15))
   const end=Math.floor(b.length-b.sampleRate*.17),start=Math.ceil(b.sampleRate*.12)
@@ -41,16 +46,20 @@ async function load(k){
   }
   const n=ctx.createBufferSource()
   n.buffer=b;n.loop=true;n.loopStart=(start+fade)/b.sampleRate;n.loopEnd=end/b.sampleRate
-  const attack=gain(k==='watch'?scoreLP:seaLP,0)
-  n.connect(attack);sweep(attack.gain,1,.28);n.start()
-  beds[k]=n
+  const attack=gain(songs.has(k)?scoreLP:seaLP,0)
+  n.connect(attack);sweep(attack.gain,1,songs.has(k)?.7:.28);n.start()
+  beds[k]={n,attack}
  }catch{/* Local touch sounds work even when an asset is offline. */}
  finally{loads.delete(k)}
 }
 function apply(){
  if(!ctx)return
  const [m,o,f,h]=rooms[place]
- if(music)load('watch')
+ if(music)load(song())
+ for(const k of songs)if(beds[k]&&k!==song()){
+  const {n,attack}=beds[k];delete beds[k]
+  sweep(attack.gain,0,.4);n.stop(ctx.currentTime+2.4);n.onended=()=>attack.disconnect()
+ }
  if(effects){load('ocean');load('latch')}
  sweep(musicBus.gain,music?m:0,music?.23:.018)
  sweep(ambience.gain,effects?o:0,effects?.27:.018)

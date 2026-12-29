@@ -20,8 +20,9 @@ function makeSpot(color) {
  p.fillStyle=g;p.fillRect(0,0,128,128)
  return c
 }
-export function air(root,name){
- if(!root||!lamps[name])return ()=>{}
+export function air(root,name,spec){
+ const glow0=lamps[name]||spec?.lamps||(spec&&[])
+ if(!root||!glow0)return ()=>{}
  let seed=17223231
  const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
  const field=Array.from({length:154},()=>({x:rand(),y:rand(),z:rand(),p:rand(),s:rand()}))
@@ -158,16 +159,47 @@ export function air(root,name){
   spray(690,372,45,14,2.5,1)
   glitter(529,272,6,sun,.62+.37*cos(t*1.9))
  }
+ function snow(x,y,w,h,n,sz,col,wind){
+  for(let i=0;i<n;i++){
+   const f=field[i%154],v=fract(f.p+t*(.03+.06*f.s)),X=x+w*fract(f.x+v*(wind||0)+.02*sin(t*.8+f.z*turn)),Y=y+h*v
+   glow(X,Y,(.8+2.2*f.z)*(sz||1),col||cream,.85*sin(pi*min(1,v*1.02)))
+  }
+ }
+ function rain(x,y,w,h,n,col){
+  for(let i=0;i<n;i++){const f=field[i%154],v=fract(f.p+t*(1.1+f.s)),X=x+w*fract(f.x-.12*v),Y=y+h*v;stroke(X,Y,X-3,Y+9+8*f.z,.6,col||ice,.34*sin(pi*v))}
+ }
+ function bubbles(x,y,w,h,n,col){
+  for(let i=0;i<n;i++){
+   const f=field[(i+31)%154],v=fract(f.p+t*(.05+.1*f.s)),X=x+w*f.x+4*sin(t*1.6+i),Y=y+h*(1-v),r=.8+f.z*2.8
+   ctx.beginPath();ctx.arc(X,Y,r,0,turn);ctx.strokeStyle=col||aqua;ctx.lineWidth=.6;ctx.globalAlpha=.6*sin(pi*v);ctx.stroke();glow(X-r*.3,Y-r*.4,1.5,cream,.6*sin(pi*v))
+  }
+ }
+ function embers(x,y,w,h,n,col){
+  for(let i=0;i<n;i++){const f=field[(i+57)%154],v=fract(f.p+t*(.16+.25*f.s)),X=x+w*(.5+(f.x-.5)*(.4+v))+6*sin(t*2+i),Y=y+h*(1-v);glow(X,Y,1+1.6*f.z,col||amber,(1-v)*.95);if(!(i%4))glow(X,Y,6,col||amber,(1-v)*.3)}
+ }
+ function steam(x,y,w,h,n,col){
+  for(let i=0;i<n;i++){const f=field[(i+11)%154],v=fract(f.p+t*(.09+.1*f.s));glow(x+w*(f.x-.5)*(.4+v)+5*sin(t+i),y-h*v,9+22*v,col||'#cfe6ee',.17*sin(pi*v))}
+ }
+ function flash(x,y,r,every,col){
+  const v=fract(t/(every||9))*(every||9);if(v>.5)return
+  glow(x,y,r,col||ice,(v<.08||v>.16&&v<.24?.9:.25)*(1-v*2))
+ }
+ // [kind, ...numbers] straight from the room's file
+ const kinds={motes,ripple,spray,stars,comet,snow,rain,bubbles,embers,steam,flash,
+  glow:(x,y,r,col,a,speed)=>glow(x,y,r,col,a*(1+.3*sin(t*(speed||1)))),
+  glitter:(x,y,r,col,speed)=>glitter(x,y,r,col,max(0,sin(t*(speed||1)+x))**8),
+  beam:(x,y,len,w,angle,col,a,sway)=>beam(x,y,len,w,angle+(sway||0)*sin(t*.5),col,a*(1+.25*sin(t*.7)))}
  function paint(){
   if(dead||!c.width||!c.height)return
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height)
   ctx.setTransform(sx,0,0,sy,ox,oy)
   ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip()
   ctx.globalCompositeOperation='lighter';ctx.lineCap='round'
-  for(const [x,y,r] of lamps[name]){
+  for(const [x,y,r] of glow0){
    const a=.58+.075*sin(3.73*t+x)+.044*sin(8.52*t+y)+.042*cos(t*11+x)
    glow(x,y,r,amber,a*.67);glow(x,y,r*.42,sun,a*.73)
   }
+  for(const [k,...a] of spec?.fx||[])kinds[k]?.(...a)
   switch(name){
    case 'tide':{
     const phase=t*.69

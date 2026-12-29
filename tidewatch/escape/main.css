@@ -264,3 +264,7 @@ button:not(:disabled):active{filter:brightness(1.17)}
  .twLobby .twSeat{min-height:43px;padding-block:3px}.twLobby .twHead{min-height:30px}
  .twLobby .twHead .orb{width:36px;top:-5px}.twLobby .twStack{gap:6px}
 }
+
+.twSolo{display:flex;flex-wrap:wrap;gap:2px 18px;justify-content:center}
+.twIntro .twScene{display:block;width:100%;height:auto;max-height:38vh;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin:0 auto 12px}
+@media(max-height:520px) and (orientation:landscape){.twIntro.twAct{width:min(100%,760px)}.twIntro.twAct .twScene{float:left;width:44%;max-height:none;margin:4px 16px 8px 0}.twIntro.twAct .twText{text-align:left}.twIntro.twAct .twBtn{clear:both}}

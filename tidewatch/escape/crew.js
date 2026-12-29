@@ -1,4 +1,4 @@
-import {fresh,transition,view} from './state.js'
+import {fresh,transition,view,upgrade,ROOMS} from './state.js'
 import {Radio} from './radio.js'
 const pass=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
 const tag='tw-v1.'
@@ -6,18 +6,23 @@ function get(k){try{return JSON.parse(localStorage.getItem(tag+k))}catch{return 
 function put(k,v){try{if(v==null)localStorage.removeItem(tag+k);else localStorage.setItem(tag+k,JSON.stringify(v))}catch{}}
 const expire=86400*1000
 export const saved=()=>{const v=get('room');return v?.ts>Date.now()-expire&&/^\d{5}$/.test(v.code)?v:null}
-export const hasSolo=()=>get('solo')?.chapter>=0&&get('solo')?.chapter<3
+export const hasSolo=()=>get('solo')?.chapter>=0&&get('solo')?.chapter<ROOMS
+// The furthest room this device has seen. Every room up to it stays open on the map.
+export const reach=()=>Math.max(0,Math.min(ROOMS-1,get('reach')|0),Math.min(ROOMS-1,get('solo')?.chapter|0))
+const reached=n=>{if(n>reach()&&n<ROOMS)put('reach',n)}
+export const soloRoom=()=>get('solo')?.chapter
 export class GameRoom{
  constructor(change,failure,signal){
   this.change=change;this.failure=failure;this.signal=signal;this.code='';this.solo=false;this.id=0;this.token=pass();this.pending=[];this.version=0;this.offset=0;this.last=Date.now()
  }
  get now(){return Date.now()+this.offset}
  get owner(){return this.state?.host===this.id}
- async enter(which,code='',recover=true){
+ async enter(which,code='',recover=true,to=-1){
   this.solo=which==='solo'
   if(this.solo){
-   this.raw=hasSolo()?get('solo'):fresh(Math.ceil(Math.random()*999999),this.token)
-   if(this.raw.chapter<0)transition(this.raw,0,{type:'start'})
+   this.raw=upgrade(hasSolo()?get('solo'):fresh(Math.ceil(Math.random()*999999),this.token))
+   if(to>=0)transition(this.raw,0,{type:'travel',n:to})
+   else if(this.raw.chapter<0)transition(this.raw,0,{type:'start'})
    this.raw.members[0].at='';this.raw.members[0].seen=Date.now()
    this.local()
    return
@@ -33,7 +38,7 @@ export class GameRoom{
   this.update(payload);this.loop()
  }
  local(){
-  put('solo',this.raw)
+  put('solo',this.raw);reached(this.raw.chapter)
   const previous=this.state
   this.state=view(JSON.parse(JSON.stringify(this.raw)),Date.now())
   this.change(previous)
@@ -43,7 +48,7 @@ export class GameRoom{
   this.last=Date.now();this.offset=v.now-this.last;this.version=v.rev
   this.signal(!!v.weak)
   const previous=this.state
-  this.state=v.state
+  this.state=v.state;reached(v.state.chapter)
   if(this.id!==v.id)this.id=v.id
   if(!previous||!this.stored||this.last-this.stored>60000){
    put('room',{code:this.code,token:this.token,ts:this.last});this.stored=this.last
