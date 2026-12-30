@@ -1,9 +1,12 @@
 // Keeps the whole game on the device, so playing solo works with no internet.
 // The page and the room code always come fresh when there is internet. The engine and
-// the game data are big, so they come from the device; change V when one of them changes.
+// the game data are big, so they come from the device. The game data has its version in its
+// name, so an update is fetched at once and the engine isn't downloaded again. Change V
+// only when the engine files change.
 const V='1',NAME='beacon-key-'+V
 const CODE=['./','room.js','manifest.webmanifest','icon-180.png','icon-192.png']
-const MEDIA=['index.js','index.wasm','index.pck','index.png','index.audio.worklet.js','index.audio.position.worklet.js']
+const PACK='index-071.pck'
+const MEDIA=['index.js','index.wasm',PACK,'index.png','index.audio.worklet.js','index.audio.position.worklet.js']
 const base=new URL('./',self.location).pathname
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(NAME);await c.addAll(CODE.map(f=>new Request(f,{cache:'no-cache'})));self.skipWaiting()})()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
@@ -16,7 +19,10 @@ let busy=0
 const fill=async()=>{
  if(busy)return
  busy=1
- try{const c=await caches.open(NAME);for(const f of MEDIA)try{if(!await c.match(f))await c.add(f)}catch{}}finally{busy=0}
+ try{const c=await caches.open(NAME);for(const f of MEDIA)try{if(!await c.match(f))await c.add(f)}catch{}
+  // Last update's game data is no use once this one is here.
+  if(await c.match(PACK))for(const r of await c.keys())if(/\/index[^/]*\.pck$/.test(r.url)&&!r.url.endsWith('/'+PACK))await c.delete(r)
+ }finally{busy=0}
 }
 self.addEventListener('message',e=>{if(e.data==='fill')e.waitUntil(fill())})
 const newest=async r=>{

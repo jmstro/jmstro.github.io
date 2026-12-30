@@ -4,7 +4,7 @@ First-person island laser tag for one to four players. Works on iPhone, iPad and
 
 **Play:** https://jmstro.github.io/beacon-key/
 
-This is the web build of family build 0.7.0.
+This is the web build of family build 0.7.1.
 
 ## Play together
 
@@ -18,6 +18,10 @@ The devices need internet to find each other, but don't have to be on the same W
 
 On an older iPad, open Settings and set Graphics to Battery. It takes effect the next time the game opens.
 
+## Two-thumb controls
+
+Move with the left thumb. Drag the LOOK ring with the right thumb to turn without firing; drag farther to turn faster, and lift to stop. Tap FIRE in the center to shoot, or hold it and drag to follow someone. Settings has Look speed and a left-handed layout.
+
 ## How rooms work here
 
 The downloaded edition passes packets through a small program on a Windows PC. GitHub Pages can't run one, so `room.js` answers the game's connection inside the browser instead. The devices meet using the PIN and then link straight to each other. If they can't, message relays carry a slower version of the match.
@@ -28,6 +32,6 @@ Nothing, when playing solo. Playing together uses free public message relays (EM
 
 ## The files
 
-- `index.pck` is the game and `index.wasm` and `index.js` are the engine, Godot 4.8. Its licences are in `Godot-notices.txt`.
-- The game data matches the 0.7.0 download except for two scripts, `menu.gd` and `web_lan.gd`. Messages about the PC were reworded, and joining may take up to 18 seconds instead of 8.5.
-- `sw.js` saves the game on the device. Change `V` in it when `index.pck`, `index.wasm` or `index.js` changes, and update `fileSizes` in `index.html`.
+- `index-071.pck` is the game and `index.wasm` and `index.js` are the engine, Godot 4.8. Its licences are in `Godot-notices.txt`.
+- The game data matches the 0.7.1 download except for two scripts, `menu.gd` and `web_lan.gd`. Messages about the PC were reworded, and joining may take up to 18 seconds instead of 8.5.
+- `sw.js` saves the game on the device. For a new version of the game, give the `.pck` a new name, then put that name in `PACK` in `sw.js` and in `mainPack` and `fileSizes` in `index.html`. Change `V` only when `index.wasm` or `index.js` changes.
